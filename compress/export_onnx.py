@@ -59,10 +59,13 @@ def export_single_model_to_onnx(
     model = AutoModelForSequenceClassification.from_pretrained(checkpoint_dir)
     model.eval()
 
-    # Create dummy inputs with variable sequence length
-    dummy_text = "I lost my debit card and need to cancel it immediately."
+    # Create dummy inputs with batch_size=2 and variable sequence length to prevent static bs=1 specialization
+    dummy_texts = [
+        "I lost my debit card and need to cancel it immediately.",
+        "How long does a standard bank transfer take to arrive?"
+    ]
     inputs = tokenizer(
-        dummy_text,
+        dummy_texts,
         return_tensors="pt",
         padding=True,
         truncation=True,
@@ -77,16 +80,23 @@ def export_single_model_to_onnx(
         "logits": {0: "batch_size"}
     }
 
-    # Export to ONNX
+    # Export to ONNX (use legacy TorchScript exporter if available so dynamic_axes are strictly honored)
+    import inspect
+    export_kwargs = {
+        "input_names": input_names,
+        "output_names": output_names,
+        "dynamic_axes": dynamic_axes,
+        "opset_version": opset_version,
+        "do_constant_folding": True,
+    }
+    if "dynamo" in inspect.signature(torch.onnx.export).parameters:
+        export_kwargs["dynamo"] = False
+
     torch.onnx.export(
         model,
         (inputs["input_ids"], inputs["attention_mask"]),
         output_onnx_path,
-        input_names=input_names,
-        output_names=output_names,
-        dynamic_axes=dynamic_axes,
-        opset_version=opset_version,
-        do_constant_folding=True
+        **export_kwargs
     )
     print(f"[EXPORT] Successfully generated ONNX model at: {output_onnx_path}")
 
