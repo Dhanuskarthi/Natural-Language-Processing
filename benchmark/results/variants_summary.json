@@ -8,8 +8,8 @@
     "layers": 12,
     "size_mb": 417.89,
     "compression_vs_teacher": 1.0,
-    "accuracy": 0.77727,
-    "macro_f1": 0.74649,
+    "accuracy": 0.93149,
+    "macro_f1": 0.9315,
     "test_samples": 3080
   },
   {
@@ -21,8 +21,8 @@
     "layers": 12,
     "size_mb": 417.99,
     "compression_vs_teacher": 1.0,
-    "accuracy": 0.77727,
-    "macro_f1": 0.74649,
+    "accuracy": 0.93149,
+    "macro_f1": 0.9315,
     "test_samples": 3080
   },
   {
@@ -34,8 +34,8 @@
     "layers": 12,
     "size_mb": 173.16,
     "compression_vs_teacher": 2.41,
-    "accuracy": 0.78117,
-    "macro_f1": 0.75487,
+    "accuracy": 0.92695,
+    "macro_f1": 0.9271,
     "test_samples": 3080
   },
   {
@@ -47,8 +47,8 @@
     "layers": 6,
     "size_mb": 255.65,
     "compression_vs_teacher": 1.63,
-    "accuracy": 0.74481,
-    "macro_f1": 0.71699,
+    "accuracy": 0.91948,
+    "macro_f1": 0.91947,
     "test_samples": 3080
   },
   {
@@ -60,8 +60,8 @@
     "layers": 6,
     "size_mb": 255.7,
     "compression_vs_teacher": 1.63,
-    "accuracy": 0.74481,
-    "macro_f1": 0.71699,
+    "accuracy": 0.91948,
+    "macro_f1": 0.91947,
     "test_samples": 3080
   },
   {
@@ -73,8 +73,8 @@
     "layers": 6,
     "size_mb": 132.36,
     "compression_vs_teacher": 3.16,
-    "accuracy": 0.73279,
-    "macro_f1": 0.69955,
+    "accuracy": 0.91331,
+    "macro_f1": 0.91356,
     "test_samples": 3080
   },
   {
@@ -86,8 +86,8 @@
     "layers": 4,
     "size_mb": 201.57,
     "compression_vs_teacher": 2.07,
-    "accuracy": 0.84578,
-    "macro_f1": 0.83967,
+    "accuracy": 0.90097,
+    "macro_f1": 0.90071,
     "test_samples": 3080
   },
   {
@@ -99,8 +99,8 @@
     "layers": 4,
     "size_mb": 201.61,
     "compression_vs_teacher": 2.07,
-    "accuracy": 0.84578,
-    "macro_f1": 0.83967,
+    "accuracy": 0.90097,
+    "macro_f1": 0.90071,
     "test_samples": 3080
   },
   {
@@ -112,8 +112,8 @@
     "layers": 4,
     "size_mb": 118.77,
     "compression_vs_teacher": 3.52,
-    "accuracy": 0.84026,
-    "macro_f1": 0.83396,
+    "accuracy": 0.89903,
+    "macro_f1": 0.89878,
     "test_samples": 3080
   }
 ]

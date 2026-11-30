@@ -5,13 +5,13 @@
   "precision": "FP32",
   "fast_mode": false,
   "device": "cuda",
-  "epochs": 3,
+  "epochs": 6,
   "batch_size": 32,
-  "learning_rate": 2e-05,
-  "train_time_sec": 507.66,
+  "learning_rate": 3.5e-05,
+  "train_time_sec": 937.48,
   "test_samples": 3080,
-  "accuracy": 0.77727,
-  "macro_f1": 0.74653,
-  "test_loss": 1.64766,
-  "timestamp": "2026-11-25 17:08:26"
+  "accuracy": 0.93149,
+  "macro_f1": 0.9315,
+  "test_loss": 0.30724,
+  "timestamp": "2026-11-30 16:07:37"
 }
