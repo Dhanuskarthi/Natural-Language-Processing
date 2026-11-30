@@ -21,6 +21,7 @@ from selector.route import select, load_registry
 from selector.constraint_parser import parse_constraints
 from selector.pareto import compute_pareto_frontier
 from app.database import init_db, save_feedback, get_feedback_records
+from app.banking_intents import get_intent_label, format_intent_name, generate_chatbot_response
 
 
 st.set_page_config(
@@ -196,10 +197,11 @@ if override_hw != "Auto-detect from text":
 results = select(active_query, preset=preset_choice)
 
 # Tab Navigation
-tab_recs, tab_charts, tab_try, tab_history = st.tabs([
+tab_recs, tab_charts, tab_try, tab_chatbot, tab_history = st.tabs([
     "🏆 Top Recommendations",
     "📊 Benchmarks & Pareto Trade-Off",
     "🧪 Live Inference ('Try It')",
+    "🤖 Banking Chatbot",
     "💬 Feedback & History"
 ])
 
@@ -283,7 +285,9 @@ with tab_try:
         with st.spinner("Processing..."):
             res = run_live_inference(chosen_model, test_input)
             if res.get("is_live"):
-                st.success(f"⚡ **Live Local CPU Execution** | **Predicted Intent ID:** `{res['intent_id']}` | **Confidence:** `{res['confidence']*100:.1f}%` | **Execution Latency:** `{res['latency_ms']} ms`")
+                intent_label = get_intent_label(res["intent_id"])
+                readable_intent = format_intent_name(intent_label)
+                st.success(f"⚡ **Live Local CPU Execution** | **Predicted Intent:** `{readable_intent}` (ID `{res['intent_id']}`) | **Confidence:** `{res['confidence']*100:.1f}%` | **Execution Latency:** `{res['latency_ms']} ms`")
             else:
                 st.warning("⚠️ Live prediction is not available in this cloud demo because model files are not included. Run the app locally after training to try it. Benchmark numbers below are real measurements.")
                 if res.get("latency_ms") is not None:
@@ -318,3 +322,82 @@ with tab_history:
         st.dataframe(pd.DataFrame(records), use_container_width=True)
     else:
         st.info("No feedback entries recorded yet.")
+
+# ==============================================================================
+# TAB 5: INTERACTIVE BANKING CHATBOT
+# ==============================================================================
+with tab_chatbot:
+    st.subheader("🤖 Banking Support Chatbot (Powered by Compressed Models)")
+    st.write("Chat with the banking assistant. Each message is classified into one of 77 Banking77 intents using your selected ONNX model.")
+
+    registry = get_cached_registry()
+    onnx_models = [m for m in registry if "onnx" in m["name"]]
+    bot_choices = {m["display_name"]: m for m in (onnx_models if onnx_models else registry)}
+
+    col_bot1, col_bot2 = st.columns([3, 1])
+    with col_bot1:
+        # Default to distilled student INT8 if present
+        default_idx = 0
+        choice_names = list(bot_choices.keys())
+        for idx, cname in enumerate(choice_names):
+            if "Student" in cname and "INT8" in cname:
+                default_idx = idx
+                break
+        bot_model_name = st.selectbox("Chatbot Inference Backend:", choice_names, index=default_idx, key="chatbot_model_select")
+    with col_bot2:
+        if st.button("🗑️ Clear Chat"):
+            st.session_state["chat_history"] = []
+
+    if "chat_history" not in st.session_state:
+        st.session_state["chat_history"] = [
+            {
+                "role": "assistant",
+                "content": "👋 Hello! I'm the CompressRoute Banking Assistant. Ask me anything about cards, transfers, PINs, top-ups, or account verification.",
+                "meta": None
+            }
+        ]
+
+    # Quick-fill sample buttons
+    st.caption("Quick sample questions:")
+    q_cols = st.columns(4)
+    sample_prompts = [
+        "I lost my debit card and need to freeze it",
+        "My contactless payment is not working",
+        "How long does a bank transfer take?",
+        "I forgot my app passcode"
+    ]
+    clicked_sample = None
+    for idx, sp in enumerate(sample_prompts):
+        if q_cols[idx].button(sp, key=f"sample_chat_{idx}"):
+            clicked_sample = sp
+
+    with st.form("chatbot_input_form", clear_on_submit=True):
+        typed_msg = st.text_input("Ask a banking question:", placeholder="e.g., Why was I charged an extra fee on my card?")
+        submitted_chat = st.form_submit_button("Send Message")
+
+    active_msg = clicked_sample if clicked_sample else (typed_msg.strip() if submitted_chat and typed_msg.strip() else None)
+
+    if active_msg:
+        st.session_state["chat_history"].append({"role": "user", "content": active_msg, "meta": None})
+        chosen_bot_model = bot_choices[bot_model_name]
+        res = run_live_inference(chosen_bot_model, active_msg)
+
+        if res.get("is_live"):
+            intent_label = get_intent_label(res["intent_id"])
+            readable = format_intent_name(intent_label)
+            reply_text = generate_chatbot_response(intent_label)
+            meta_info = f"Model: {bot_model_name} | Intent: `{readable}` | Confidence: {res['confidence']*100:.1f}% | Latency: {res['latency_ms']} ms"
+            st.session_state["chat_history"].append({"role": "assistant", "content": reply_text, "meta": meta_info})
+        else:
+            lat_str = f" (Measured benchmark p50 latency: {res['latency_ms']} ms)" if res.get("latency_ms") is not None else ""
+            reply_text = (
+                "⚠️ Live chatbot prediction is not available in this cloud demo because ONNX model files are not included. "
+                f"Run the app locally after training to chat with real intent classification.{lat_str}"
+            )
+            st.session_state["chat_history"].append({"role": "assistant", "content": reply_text, "meta": None})
+
+    for msg in st.session_state["chat_history"]:
+        with st.chat_message(msg["role"]):
+            st.markdown(msg["content"])
+            if msg.get("meta"):
+                st.caption(msg["meta"])

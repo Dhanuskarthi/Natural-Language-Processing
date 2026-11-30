@@ -84,8 +84,12 @@ def benchmark_pytorch_variant(
                 with torch.no_grad():
                     _ = model(input_ids=input_ids, attention_mask=attention_mask)
 
+            # For heavy PyTorch CPU runs on batch sizes >= 8, scale iterations to keep timing bounded
+            cur_warmup = 3 if bs >= 8 else warmup
+            cur_timed = 10 if bs >= 8 else timed
+
             lat_metrics, thr = measure_inference_latency(
-                run_step, batch_size=bs, warmup_runs=warmup, timed_runs=timed
+                run_step, batch_size=bs, warmup_runs=cur_warmup, timed_runs=cur_timed
             )
             latencies[key_full] = {
                 "p50": lat_metrics["p50"],
@@ -142,8 +146,16 @@ def benchmark_onnx_variant(
             def run_step():
                 _ = session.run(["logits"], ort_inputs)
 
+            # For large batch sizes on CPU (bs * seq >= 2048), use 5 warmup / 20 timed runs to avoid multi-hour runs
+            if bs * seq >= 2048:
+                cur_warmup = 5
+                cur_timed = 20
+            else:
+                cur_warmup = warmup
+                cur_timed = timed
+
             lat_metrics, thr = measure_inference_latency(
-                run_step, batch_size=bs, warmup_runs=warmup, timed_runs=timed
+                run_step, batch_size=bs, warmup_runs=cur_warmup, timed_runs=cur_timed
             )
             latencies[key_full] = {
                 "p50": lat_metrics["p50"],

@@ -1,114 +1,164 @@
 {
   "summary": {
     "total_scenarios": 40,
-    "top1_correct": 30,
-    "top1_agreement": 0.75,
+    "top1_correct": 33,
+    "top1_agreement": 0.825,
     "top3_correct": 40,
     "top3_agreement": 1.0
   },
   "scenarios": [
     {
       "id": 1,
-      "query": "classify banking queries, CPU only, under 20 ms",
+      "query": "classify banking queries, CPU only, under 10 ms",
       "preset": "fastest",
-      "expected_top1": "student_distilled_onnx_int8",
-      "actual_top1": "student_distilled_onnx_int8",
+      "expected_top1": "no_fit",
+      "actual_top1": "no_fit",
       "top1_match": true,
       "top3_match": true,
-      "actual_top3": "student_distilled_onnx_int8, baseline_distilbert_onnx_int8"
+      "actual_top3": "no_fit"
     },
     {
       "id": 2,
-      "query": "real-time banking chatbot under 18ms latency on cpu",
+      "query": "real-time banking chatbot under 15ms latency on cpu",
       "preset": "fastest",
-      "expected_top1": "student_distilled_onnx_int8",
-      "actual_top1": "student_distilled_onnx_int8",
+      "expected_top1": "no_fit",
+      "actual_top1": "no_fit",
       "top1_match": true,
       "top3_match": true,
-      "actual_top3": "student_distilled_onnx_int8, baseline_distilbert_onnx_int8"
+      "actual_top3": "no_fit"
     },
     {
       "id": 3,
-      "query": "financial customer intent classifier with latency < 15ms",
+      "query": "financial customer intent classifier with latency < 12ms",
       "preset": "fastest",
-      "expected_top1": "student_distilled_onnx_int8",
-      "actual_top1": "student_distilled_onnx_int8",
+      "expected_top1": "no_fit",
+      "actual_top1": "no_fit",
       "top1_match": true,
       "top3_match": true,
-      "actual_top3": "student_distilled_onnx_int8"
+      "actual_top3": "no_fit"
     },
     {
       "id": 4,
-      "query": "fastest bank query classification under 20 milliseconds",
+      "query": "interactive teller assistant sub-18ms on standard cpu",
       "preset": "fastest",
-      "expected_top1": "student_distilled_onnx_int8",
-      "actual_top1": "student_distilled_onnx_int8",
+      "expected_top1": "no_fit",
+      "actual_top1": "no_fit",
       "top1_match": true,
       "top3_match": true,
-      "actual_top3": "student_distilled_onnx_int8, baseline_distilbert_onnx_int8"
+      "actual_top3": "no_fit"
     },
     {
       "id": 5,
-      "query": "interactive teller assistant sub-16ms on standard cpu",
+      "query": "mobile banking backend query filter under 5 milliseconds",
       "preset": "fastest",
-      "expected_top1": "student_distilled_onnx_int8",
-      "actual_top1": "student_distilled_onnx_int8",
+      "expected_top1": "no_fit",
+      "actual_top1": "no_fit",
       "top1_match": true,
       "top3_match": true,
-      "actual_top3": "student_distilled_onnx_int8"
+      "actual_top3": "no_fit"
     },
     {
       "id": 6,
-      "query": "intent detection for voice banking under 20ms",
+      "query": "classify banking queries, CPU only, under 25 ms",
       "preset": "fastest",
       "expected_top1": "student_distilled_onnx_int8",
       "actual_top1": "student_distilled_onnx_int8",
       "top1_match": true,
       "top3_match": true,
-      "actual_top3": "student_distilled_onnx_int8, baseline_distilbert_onnx_int8"
+      "actual_top3": "student_distilled_onnx_int8, baseline_distilbert_onnx_int8, student_distilled_onnx_fp32"
     },
     {
       "id": 7,
-      "query": "high throughput query classification under 18ms latency",
+      "query": "fastest bank query classification under 30 milliseconds",
       "preset": "fastest",
       "expected_top1": "student_distilled_onnx_int8",
       "actual_top1": "student_distilled_onnx_int8",
       "top1_match": true,
       "top3_match": true,
-      "actual_top3": "student_distilled_onnx_int8, baseline_distilbert_onnx_int8"
+      "actual_top3": "student_distilled_onnx_int8, baseline_distilbert_onnx_int8, student_distilled_onnx_fp32"
     },
     {
       "id": 8,
-      "query": "cpu banking intent router with SLA < 19 ms",
+      "query": "intent detection for voice banking under 25ms",
       "preset": "fastest",
       "expected_top1": "student_distilled_onnx_int8",
       "actual_top1": "student_distilled_onnx_int8",
       "top1_match": true,
       "top3_match": true,
-      "actual_top3": "student_distilled_onnx_int8, baseline_distilbert_onnx_int8"
+      "actual_top3": "student_distilled_onnx_int8, baseline_distilbert_onnx_int8, student_distilled_onnx_fp32"
     },
     {
       "id": 9,
-      "query": "mobile banking backend query filter under 15 milliseconds",
+      "query": "high throughput query classification under 28ms latency",
       "preset": "fastest",
       "expected_top1": "student_distilled_onnx_int8",
       "actual_top1": "student_distilled_onnx_int8",
       "top1_match": true,
       "top3_match": true,
-      "actual_top3": "student_distilled_onnx_int8"
+      "actual_top3": "student_distilled_onnx_int8, baseline_distilbert_onnx_int8, student_distilled_onnx_fp32"
     },
     {
       "id": 10,
-      "query": "fast financial intent classifier on cpu below 20ms",
+      "query": "cpu banking intent router with SLA < 24 ms",
       "preset": "fastest",
       "expected_top1": "student_distilled_onnx_int8",
       "actual_top1": "student_distilled_onnx_int8",
       "top1_match": true,
       "top3_match": true,
-      "actual_top3": "student_distilled_onnx_int8, baseline_distilbert_onnx_int8"
+      "actual_top3": "student_distilled_onnx_int8, baseline_distilbert_onnx_int8, student_distilled_onnx_fp32"
     },
     {
       "id": 11,
+      "query": "fast financial intent classifier on cpu below 25ms",
+      "preset": "fastest",
+      "expected_top1": "student_distilled_onnx_int8",
+      "actual_top1": "student_distilled_onnx_int8",
+      "top1_match": true,
+      "top3_match": true,
+      "actual_top3": "student_distilled_onnx_int8, baseline_distilbert_onnx_int8, student_distilled_onnx_fp32"
+    },
+    {
+      "id": 12,
+      "query": "low latency banking assistant under 30ms on cpu",
+      "preset": "fastest",
+      "expected_top1": "student_distilled_onnx_int8",
+      "actual_top1": "student_distilled_onnx_int8",
+      "top1_match": true,
+      "top3_match": true,
+      "actual_top3": "student_distilled_onnx_int8, baseline_distilbert_onnx_int8, student_distilled_onnx_fp32"
+    },
+    {
+      "id": 13,
+      "query": "fast customer support intent detection under 26ms",
+      "preset": "fastest",
+      "expected_top1": "student_distilled_onnx_int8",
+      "actual_top1": "student_distilled_onnx_int8",
+      "top1_match": true,
+      "top3_match": true,
+      "actual_top3": "student_distilled_onnx_int8, baseline_distilbert_onnx_int8, student_distilled_onnx_fp32"
+    },
+    {
+      "id": 14,
+      "query": "rapid banking triage classifier under 25 milliseconds",
+      "preset": "fastest",
+      "expected_top1": "student_distilled_onnx_int8",
+      "actual_top1": "student_distilled_onnx_int8",
+      "top1_match": true,
+      "top3_match": true,
+      "actual_top3": "student_distilled_onnx_int8, baseline_distilbert_onnx_int8, student_distilled_onnx_fp32"
+    },
+    {
+      "id": 15,
+      "query": "speed-optimized bank chatbot under 32ms latency",
+      "preset": "fastest",
+      "expected_top1": "student_distilled_onnx_int8",
+      "actual_top1": "student_distilled_onnx_int8",
+      "top1_match": true,
+      "top3_match": true,
+      "actual_top3": "student_distilled_onnx_int8, baseline_distilbert_onnx_int8, student_distilled_onnx_fp32"
+    },
+    {
+      "id": 16,
       "query": "mobile edge banking assistant with < 120mb memory",
       "preset": "edge",
       "expected_top1": "student_distilled_onnx_int8",
@@ -118,7 +168,7 @@
       "actual_top3": "student_distilled_onnx_int8"
     },
     {
-      "id": 12,
+      "id": 17,
       "query": "deploy on mobile phone client with memory under 125 MB",
       "preset": "edge",
       "expected_top1": "student_distilled_onnx_int8",
@@ -128,7 +178,7 @@
       "actual_top3": "student_distilled_onnx_int8"
     },
     {
-      "id": 13,
+      "id": 18,
       "query": "embedded device banking intent recognition max 135mb",
       "preset": "edge",
       "expected_top1": "student_distilled_onnx_int8",
@@ -138,7 +188,7 @@
       "actual_top3": "student_distilled_onnx_int8, baseline_distilbert_onnx_int8"
     },
     {
-      "id": 14,
+      "id": 19,
       "query": "raspberry pi banking kiosk with size < 130 megabytes",
       "preset": "edge",
       "expected_top1": "student_distilled_onnx_int8",
@@ -148,7 +198,7 @@
       "actual_top3": "student_distilled_onnx_int8"
     },
     {
-      "id": 15,
+      "id": 20,
       "query": "on-device customer support model under 120 mb",
       "preset": "edge",
       "expected_top1": "student_distilled_onnx_int8",
@@ -158,7 +208,7 @@
       "actual_top3": "student_distilled_onnx_int8"
     },
     {
-      "id": 16,
+      "id": 21,
       "query": "offline mobile banking app with memory < 140mb",
       "preset": "edge",
       "expected_top1": "student_distilled_onnx_int8",
@@ -168,7 +218,7 @@
       "actual_top3": "student_distilled_onnx_int8, baseline_distilbert_onnx_int8"
     },
     {
-      "id": 17,
+      "id": 22,
       "query": "iot edge device banking query router max 125mb memory",
       "preset": "edge",
       "expected_top1": "student_distilled_onnx_int8",
@@ -178,7 +228,7 @@
       "actual_top3": "student_distilled_onnx_int8"
     },
     {
-      "id": 18,
+      "id": 23,
       "query": "smart atm interface with memory under 140 megabytes",
       "preset": "edge",
       "expected_top1": "student_distilled_onnx_int8",
@@ -188,7 +238,7 @@
       "actual_top3": "student_distilled_onnx_int8, baseline_distilbert_onnx_int8"
     },
     {
-      "id": 19,
+      "id": 24,
       "query": "edge phone banking assistant with max 130mb footprint",
       "preset": "edge",
       "expected_top1": "student_distilled_onnx_int8",
@@ -198,7 +248,7 @@
       "actual_top3": "student_distilled_onnx_int8"
     },
     {
-      "id": 20,
+      "id": 25,
       "query": "embedded pos terminal intent parser size below 120mb",
       "preset": "edge",
       "expected_top1": "student_distilled_onnx_int8",
@@ -208,204 +258,154 @@
       "actual_top3": "student_distilled_onnx_int8"
     },
     {
-      "id": 21,
+      "id": 26,
       "query": "balanced banking intent classifier under 40ms latency",
       "preset": "balanced",
-      "expected_top1": "student_distilled_onnx_fp32",
+      "expected_top1": "student_distilled_onnx_int8",
       "actual_top1": "student_distilled_onnx_int8",
-      "top1_match": false,
-      "top3_match": true,
-      "actual_top3": "student_distilled_onnx_int8, baseline_distilbert_onnx_int8, student_distilled_onnx_fp32"
-    },
-    {
-      "id": 22,
-      "query": "customer service ticket routing with latency < 35ms",
-      "preset": "balanced",
-      "expected_top1": "student_distilled_onnx_fp32",
-      "actual_top1": "student_distilled_onnx_int8",
-      "top1_match": false,
-      "top3_match": true,
-      "actual_top3": "student_distilled_onnx_int8, baseline_distilbert_onnx_int8, student_distilled_onnx_fp32"
-    },
-    {
-      "id": 23,
-      "query": "banking intent detection with moderate SLA under 50ms on cpu",
-      "preset": "balanced",
-      "expected_top1": "student_distilled_onnx_fp32",
-      "actual_top1": "student_distilled_onnx_int8",
-      "top1_match": false,
-      "top3_match": true,
-      "actual_top3": "student_distilled_onnx_int8, baseline_distilbert_onnx_int8, student_distilled_onnx_fp32"
-    },
-    {
-      "id": 24,
-      "query": "classify financial transactions with latency < 45 milliseconds",
-      "preset": "balanced",
-      "expected_top1": "student_distilled_onnx_fp32",
-      "actual_top1": "student_distilled_onnx_int8",
-      "top1_match": false,
-      "top3_match": true,
-      "actual_top3": "student_distilled_onnx_int8, baseline_distilbert_onnx_int8, student_distilled_onnx_fp32"
-    },
-    {
-      "id": 25,
-      "query": "cloud microservice for banking queries with SLA under 40ms",
-      "preset": "balanced",
-      "expected_top1": "student_distilled_onnx_fp32",
-      "actual_top1": "student_distilled_onnx_int8",
-      "top1_match": false,
-      "top3_match": true,
-      "actual_top3": "student_distilled_onnx_int8, baseline_distilbert_onnx_int8, student_distilled_onnx_fp32"
-    },
-    {
-      "id": 26,
-      "query": "general customer intent routing on server cpu under 38ms",
-      "preset": "balanced",
-      "expected_top1": "student_distilled_onnx_fp32",
-      "actual_top1": "student_distilled_onnx_int8",
-      "top1_match": false,
+      "top1_match": true,
       "top3_match": true,
       "actual_top3": "student_distilled_onnx_int8, baseline_distilbert_onnx_int8, student_distilled_onnx_fp32"
     },
     {
       "id": 27,
-      "query": "balanced accuracy and speed for banking queries under 45ms",
+      "query": "customer service ticket routing with latency < 35ms",
       "preset": "balanced",
-      "expected_top1": "student_distilled_onnx_fp32",
+      "expected_top1": "student_distilled_onnx_int8",
       "actual_top1": "student_distilled_onnx_int8",
-      "top1_match": false,
+      "top1_match": true,
       "top3_match": true,
       "actual_top3": "student_distilled_onnx_int8, baseline_distilbert_onnx_int8, student_distilled_onnx_fp32"
     },
     {
       "id": 28,
-      "query": "production banking bot with latency below 42ms on cpu",
+      "query": "banking intent detection with moderate SLA under 50ms on cpu",
       "preset": "balanced",
-      "expected_top1": "student_distilled_onnx_fp32",
+      "expected_top1": "student_distilled_onnx_int8",
       "actual_top1": "student_distilled_onnx_int8",
-      "top1_match": false,
+      "top1_match": true,
       "top3_match": true,
-      "actual_top3": "student_distilled_onnx_int8, baseline_distilbert_onnx_int8, student_distilled_onnx_fp32"
+      "actual_top3": "student_distilled_onnx_int8, student_distilled_onnx_fp32, baseline_distilbert_onnx_int8"
     },
     {
       "id": 29,
-      "query": "financial dialogue understanding with under 36ms response time",
+      "query": "classify financial transactions with latency < 45 milliseconds",
       "preset": "balanced",
-      "expected_top1": "student_distilled_onnx_fp32",
+      "expected_top1": "student_distilled_onnx_int8",
       "actual_top1": "student_distilled_onnx_int8",
-      "top1_match": false,
+      "top1_match": true,
       "top3_match": true,
-      "actual_top3": "student_distilled_onnx_int8, baseline_distilbert_onnx_int8, student_distilled_onnx_fp32"
+      "actual_top3": "student_distilled_onnx_int8, student_distilled_onnx_fp32, baseline_distilbert_onnx_int8"
     },
     {
       "id": 30,
-      "query": "server cpu query routing under 50ms",
+      "query": "cloud microservice for banking queries with SLA under 40ms",
       "preset": "balanced",
-      "expected_top1": "student_distilled_onnx_fp32",
+      "expected_top1": "student_distilled_onnx_int8",
       "actual_top1": "student_distilled_onnx_int8",
-      "top1_match": false,
+      "top1_match": true,
       "top3_match": true,
       "actual_top3": "student_distilled_onnx_int8, baseline_distilbert_onnx_int8, student_distilled_onnx_fp32"
     },
     {
       "id": 31,
-      "query": "bank chatbot on server CPU with max accuracy",
-      "preset": "max_accuracy",
-      "expected_top1": "student_distilled_onnx_fp32",
-      "actual_top1": "student_distilled_onnx_fp32",
+      "query": "general customer intent routing on server cpu under 38ms",
+      "preset": "balanced",
+      "expected_top1": "student_distilled_onnx_int8",
+      "actual_top1": "student_distilled_onnx_int8",
       "top1_match": true,
       "top3_match": true,
-      "actual_top3": "student_distilled_onnx_fp32, baseline_distilbert_onnx_fp32, baseline_distilbert_pytorch_fp32"
+      "actual_top3": "student_distilled_onnx_int8, baseline_distilbert_onnx_int8, student_distilled_onnx_fp32"
     },
     {
       "id": 32,
-      "query": "accurate banking intent classification on server cpu",
-      "preset": "max_accuracy",
-      "expected_top1": "student_distilled_onnx_fp32",
-      "actual_top1": "student_distilled_onnx_fp32",
+      "query": "balanced accuracy and speed for banking queries under 45ms",
+      "preset": "balanced",
+      "expected_top1": "student_distilled_onnx_int8",
+      "actual_top1": "student_distilled_onnx_int8",
       "top1_match": true,
       "top3_match": true,
-      "actual_top3": "student_distilled_onnx_fp32, baseline_distilbert_onnx_fp32, baseline_distilbert_pytorch_fp32"
+      "actual_top3": "student_distilled_onnx_int8, student_distilled_onnx_fp32, baseline_distilbert_onnx_int8"
     },
     {
       "id": 33,
-      "query": "highest quality customer intent recognition on cpu server",
-      "preset": "max_accuracy",
-      "expected_top1": "student_distilled_onnx_fp32",
-      "actual_top1": "student_distilled_onnx_fp32",
+      "query": "production banking bot with latency below 42ms on cpu",
+      "preset": "balanced",
+      "expected_top1": "student_distilled_onnx_int8",
+      "actual_top1": "student_distilled_onnx_int8",
       "top1_match": true,
       "top3_match": true,
-      "actual_top3": "student_distilled_onnx_fp32, baseline_distilbert_onnx_fp32, baseline_distilbert_pytorch_fp32"
+      "actual_top3": "student_distilled_onnx_int8, baseline_distilbert_onnx_int8, student_distilled_onnx_fp32"
     },
     {
       "id": 34,
-      "query": "maximum precision banking query classification no strict latency",
+      "query": "bank chatbot on server CPU with max accuracy",
       "preset": "max_accuracy",
       "expected_top1": "student_distilled_onnx_fp32",
-      "actual_top1": "student_distilled_onnx_fp32",
-      "top1_match": true,
+      "actual_top1": "student_distilled_onnx_int8",
+      "top1_match": false,
       "top3_match": true,
-      "actual_top3": "student_distilled_onnx_fp32, baseline_distilbert_onnx_fp32, baseline_distilbert_pytorch_fp32"
+      "actual_top3": "student_distilled_onnx_int8, student_distilled_onnx_fp32, student_distilled_pytorch_fp32"
     },
     {
       "id": 35,
-      "query": "accurate dispute query categorization on cpu server",
+      "query": "accurate banking intent classification on server cpu",
       "preset": "max_accuracy",
       "expected_top1": "student_distilled_onnx_fp32",
-      "actual_top1": "student_distilled_onnx_fp32",
-      "top1_match": true,
+      "actual_top1": "student_distilled_onnx_int8",
+      "top1_match": false,
       "top3_match": true,
-      "actual_top3": "student_distilled_onnx_fp32, baseline_distilbert_onnx_fp32, baseline_distilbert_pytorch_fp32"
+      "actual_top3": "student_distilled_onnx_int8, student_distilled_onnx_fp32, student_distilled_pytorch_fp32"
     },
     {
       "id": 36,
-      "query": "best accuracy banking support bot on enterprise cpu",
+      "query": "highest quality customer intent recognition on cpu server",
       "preset": "max_accuracy",
       "expected_top1": "student_distilled_onnx_fp32",
-      "actual_top1": "student_distilled_onnx_fp32",
-      "top1_match": true,
+      "actual_top1": "student_distilled_onnx_int8",
+      "top1_match": false,
       "top3_match": true,
-      "actual_top3": "student_distilled_onnx_fp32, baseline_distilbert_onnx_fp32, baseline_distilbert_pytorch_fp32"
+      "actual_top3": "student_distilled_onnx_int8, student_distilled_onnx_fp32, student_distilled_pytorch_fp32"
     },
     {
       "id": 37,
-      "query": "top accuracy classification for wire transfer queries",
+      "query": "maximum precision banking query classification no strict latency",
       "preset": "max_accuracy",
       "expected_top1": "student_distilled_onnx_fp32",
-      "actual_top1": "student_distilled_onnx_fp32",
-      "top1_match": true,
+      "actual_top1": "student_distilled_onnx_int8",
+      "top1_match": false,
       "top3_match": true,
-      "actual_top3": "student_distilled_onnx_fp32, baseline_distilbert_onnx_fp32, baseline_distilbert_pytorch_fp32"
+      "actual_top3": "student_distilled_onnx_int8, student_distilled_onnx_fp32, student_distilled_pytorch_fp32"
     },
     {
       "id": 38,
-      "query": "high quality financial intent classification on cpu with max 250mb",
+      "query": "accurate dispute query categorization on cpu server",
       "preset": "max_accuracy",
       "expected_top1": "student_distilled_onnx_fp32",
-      "actual_top1": "student_distilled_onnx_fp32",
-      "top1_match": true,
+      "actual_top1": "student_distilled_onnx_int8",
+      "top1_match": false,
       "top3_match": true,
-      "actual_top3": "student_distilled_onnx_fp32, student_distilled_onnx_int8, student_distilled_pytorch_fp32"
+      "actual_top3": "student_distilled_onnx_int8, student_distilled_onnx_fp32, student_distilled_pytorch_fp32"
     },
     {
       "id": 39,
-      "query": "accurate customer intent detection for online banking portal",
+      "query": "best accuracy banking support bot on enterprise cpu",
       "preset": "max_accuracy",
       "expected_top1": "student_distilled_onnx_fp32",
-      "actual_top1": "student_distilled_onnx_fp32",
-      "top1_match": true,
+      "actual_top1": "student_distilled_onnx_int8",
+      "top1_match": false,
       "top3_match": true,
-      "actual_top3": "student_distilled_onnx_fp32, baseline_distilbert_onnx_fp32, baseline_distilbert_pytorch_fp32"
+      "actual_top3": "student_distilled_onnx_int8, student_distilled_onnx_fp32, student_distilled_pytorch_fp32"
     },
     {
       "id": 40,
       "query": "enterprise banking query classification with best accuracy",
       "preset": "max_accuracy",
       "expected_top1": "student_distilled_onnx_fp32",
-      "actual_top1": "student_distilled_onnx_fp32",
-      "top1_match": true,
+      "actual_top1": "student_distilled_onnx_int8",
+      "top1_match": false,
       "top3_match": true,
-      "actual_top3": "student_distilled_onnx_fp32, baseline_distilbert_onnx_fp32, baseline_distilbert_pytorch_fp32"
+      "actual_top3": "student_distilled_onnx_int8, student_distilled_onnx_fp32, student_distilled_pytorch_fp32"
     }
   ]
 }

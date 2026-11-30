@@ -8,9 +8,9 @@
     "layers": 12,
     "size_mb": 417.89,
     "compression_vs_teacher": 1.0,
-    "accuracy": 0.01,
-    "macro_f1": 0.00026,
-    "test_samples": 100
+    "accuracy": 0.77727,
+    "macro_f1": 0.74649,
+    "test_samples": 3080
   },
   {
     "model_id": "teacher_bert_onnx_fp32",
@@ -21,9 +21,9 @@
     "layers": 12,
     "size_mb": 417.99,
     "compression_vs_teacher": 1.0,
-    "accuracy": 0.01,
-    "macro_f1": 0.00026,
-    "test_samples": 100
+    "accuracy": 0.77727,
+    "macro_f1": 0.74649,
+    "test_samples": 3080
   },
   {
     "model_id": "teacher_bert_onnx_int8",
@@ -34,9 +34,9 @@
     "layers": 12,
     "size_mb": 173.16,
     "compression_vs_teacher": 2.41,
-    "accuracy": 0.01,
-    "macro_f1": 0.00026,
-    "test_samples": 100
+    "accuracy": 0.78117,
+    "macro_f1": 0.75487,
+    "test_samples": 3080
   },
   {
     "model_id": "baseline_distilbert_pytorch_fp32",
@@ -47,9 +47,9 @@
     "layers": 6,
     "size_mb": 255.65,
     "compression_vs_teacher": 1.63,
-    "accuracy": 0.06,
-    "macro_f1": 0.02307,
-    "test_samples": 100
+    "accuracy": 0.74481,
+    "macro_f1": 0.71699,
+    "test_samples": 3080
   },
   {
     "model_id": "baseline_distilbert_onnx_fp32",
@@ -60,9 +60,9 @@
     "layers": 6,
     "size_mb": 255.7,
     "compression_vs_teacher": 1.63,
-    "accuracy": 0.06,
-    "macro_f1": 0.02307,
-    "test_samples": 100
+    "accuracy": 0.74481,
+    "macro_f1": 0.71699,
+    "test_samples": 3080
   },
   {
     "model_id": "baseline_distilbert_onnx_int8",
@@ -73,9 +73,9 @@
     "layers": 6,
     "size_mb": 132.36,
     "compression_vs_teacher": 3.16,
-    "accuracy": 0.02,
-    "macro_f1": 0.00297,
-    "test_samples": 100
+    "accuracy": 0.73279,
+    "macro_f1": 0.69955,
+    "test_samples": 3080
   },
   {
     "model_id": "student_distilled_pytorch_fp32",
@@ -86,9 +86,9 @@
     "layers": 4,
     "size_mb": 201.57,
     "compression_vs_teacher": 2.07,
-    "accuracy": 0.06,
-    "macro_f1": 0.02114,
-    "test_samples": 100
+    "accuracy": 0.84578,
+    "macro_f1": 0.83967,
+    "test_samples": 3080
   },
   {
     "model_id": "student_distilled_onnx_fp32",
@@ -99,9 +99,9 @@
     "layers": 4,
     "size_mb": 201.61,
     "compression_vs_teacher": 2.07,
-    "accuracy": 0.06,
-    "macro_f1": 0.02114,
-    "test_samples": 100
+    "accuracy": 0.84578,
+    "macro_f1": 0.83967,
+    "test_samples": 3080
   },
   {
     "model_id": "student_distilled_onnx_int8",
@@ -112,8 +112,8 @@
     "layers": 4,
     "size_mb": 118.77,
     "compression_vs_teacher": 3.52,
-    "accuracy": 0.04,
-    "macro_f1": 0.01346,
-    "test_samples": 100
+    "accuracy": 0.84026,
+    "macro_f1": 0.83396,
+    "test_samples": 3080
   }
 ]

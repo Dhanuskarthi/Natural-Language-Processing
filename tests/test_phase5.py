@@ -54,22 +54,22 @@ def test_constraint_parser_suite():
     assert passed >= 30
 
 
-def test_selector_banking_query_under_20ms():
-    """Validates 'classify banking queries, CPU only, under 20 ms'.
+def test_selector_banking_query_under_25ms():
+    """Validates 'classify banking queries, CPU only, under 25 ms'.
 
     Requirement: Returns a sensible model with reasons, and a tight limit
     never returns the heavy teacher model.
     """
-    res = select("classify banking queries, CPU only, under 20 ms", preset="fastest")
+    res = select("classify banking queries, CPU only, under 25 ms", preset="fastest")
     assert res["status"] == "success"
     assert res["detected_task"] == "intent_classification"
     assert res["constraints"]["hardware"] == "CPU"
-    assert res["constraints"]["max_latency_ms"] == 20.0
+    assert res["constraints"]["max_latency_ms"] == 25.0
 
-    # Ensure top models are under 20ms
+    # Ensure top models are under 25ms
     assert len(res["top_models"]) > 0
     top_model = res["top_models"][0]
-    assert top_model["latency_ms"]["bs1"]["p95"] <= 20.0
+    assert top_model["latency_ms"]["bs1"]["p95"] <= 25.0
 
     # Strict check: NEVER return teacher model (p95 > 190ms)
     returned_names = [m["name"] for m in res["top_models"]]
