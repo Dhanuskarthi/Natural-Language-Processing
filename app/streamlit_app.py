@@ -18,6 +18,7 @@ from app.inference import (
 )
 from app.ui.recommend_tab import render_recommend_tab
 from app.ui.compare_tab import render_compare_tab
+from app.ui.chatbot_tab import render_chatbot_tab
 from app.ui.charts_tab import render_charts_tab
 from app.ui.about_tab import render_about_tab
 
@@ -257,9 +258,7 @@ def main() -> None:
         render_compare_tab(registry)
 
     with tab_chat:
-        st.subheader("Banking77 Support Chatbot")
-        st.caption("Demo classifier for 77 banking intents, not a real bank assistant.")
-        st.info("Chatbot UI upgrade is coming in Step 5.")
+        render_chatbot_tab(registry, run_live_inference)
 
     with tab_charts:
         render_charts_tab(registry)
