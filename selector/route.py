@@ -15,6 +15,7 @@ from selector.scoring import filter_candidates, score_candidates, DEFAULT_PRESET
 from selector.pareto import tag_pareto_status
 from selector.explain import (
     find_teacher_baseline,
+    find_onnx_teacher_baseline,
     generate_recommendation_reason,
     generate_no_fit_explanation,
 )
@@ -54,6 +55,7 @@ def select(
     # 3. Load Model Registry
     all_models = load_registry(registry_path)
     teacher_model = find_teacher_baseline(all_models)
+    onnx_teacher_model = find_onnx_teacher_baseline(all_models)
 
     # 4. Filter Candidates by Constraints
     valid_candidates, rejections = filter_candidates(all_models, constraints)
@@ -81,7 +83,7 @@ def select(
     top_3 = scored_candidates[:3]
     recommendations = []
     for rank, m in enumerate(top_3, start=1):
-        reason = generate_recommendation_reason(m, teacher_model, rank=rank)
+        reason = generate_recommendation_reason(m, teacher_model, rank=rank, onnx_teacher=onnx_teacher_model)
         rec = dict(m)
         rec["rank"] = rank
         rec["explanation"] = reason

@@ -128,7 +128,17 @@ streamlit run app/streamlit_app.py
 pytest tests/
 ```
 
-### 4. Technical Report & Results
+### 4. Key Results (32-bit FP32 vs 8-bit INT8 on Banking77, 3,080 Test Samples)
+
+| Model Variant | Format & Precision | Test Accuracy | Size (MB) | BS=1 $p_{50}$ (ms) | BS=1 $p_{95}$ (ms) | Speedup vs PyTorch 32-bit Teacher ($p_{50}$) | Speedup vs ONNX 32-bit Teacher ($p_{50}$) |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| **BERT-base Teacher** | PyTorch 32-bit (FP32) | 93.15% | 417.89 | 130.73 | 190.70 | 1.00x | — |
+| **BERT-base Teacher** | ONNX 32-bit (FP32) | 93.15% | 417.99 | 67.00 | 86.76 | 1.95x | 1.00x |
+| **BERT-base Teacher** | ONNX 8-bit (INT8) | 92.70% | 173.16 | 38.75 | 53.99 | 3.37x | 1.73x |
+| **DistilBERT Baseline** | ONNX 8-bit (INT8) | 91.33% | 132.36 | 18.58 | 21.18 | 7.04x | 3.61x |
+| **Student 4-Layer** | ONNX 8-bit (INT8) | 89.90% | 118.77 | 13.41 | 21.57 | 9.75x | 5.00x |
+
+### 5. Technical Report & Results
 For comprehensive experimental findings, Pareto analysis, and deployment playbooks, see:
 - 📖 [Technical Project Report](reports/report.md)
 - 📊 [Trade-off Chart (Accuracy vs. p95 Latency)](reports/tradeoff_accuracy_latency.png)
