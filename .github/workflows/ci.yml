@@ -29,4 +29,4 @@ jobs:
         run: ruff check app/ selector/ tests/ streamlit_app.py --select E9,F63,F7,F82
 
       - name: Run lightweight tests
-        run: pytest tests/test_phase4.py tests/test_phase5.py tests/test_phase6.py tests/test_quality_and_chatbot.py -q
+        run: python -m pytest tests/test_phase4.py tests/test_phase5.py tests/test_phase6.py tests/test_quality_and_chatbot.py -q
