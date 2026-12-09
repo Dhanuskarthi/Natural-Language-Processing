@@ -1,59 +1,27 @@
-# How to Run the Full Training Pipeline on Google Colab
+# How to Run the Full & Fair Training Pipeline (Colab / Kaggle)
 
-This guide walks you through executing the full training, distillation, ONNX export, and INT8 quantization run on a free Google Colab GPU.
-
----
-
-## ⏱️ Overview
-- **Hardware**: Free Google Colab **T4 GPU**
-- **Estimated Runtime**: ~8 to 12 minutes total
-- **Expected Results**:
-  - BERT-base Teacher Accuracy: **~92–93%** on the full 3,080 Banking77 test set
-  - DistilBERT Baseline Accuracy: **~90–91%**
-  - 4-layer Distilled Student Accuracy: **~88–90%** (outperforming non-distilled student)
-  - Full ONNX FP32 & INT8 dynamic quantized models
+Since heavy BERT fine-tuning cannot run on a laptop CPU (`AMD Ryzen 3 7320U`), use a free GPU on **Google Colab** or **Kaggle** (`GPU T4 x2` + `Internet: On`).
 
 ---
 
-## 📋 Step-by-Step Instructions
+## Fair 6-Epoch Re-Run Plan (Step 2)
 
-### 1. Open the Notebook in Google Colab
-1. Navigate to [Google Colab](https://colab.research.google.com/).
-2. Select the **GitHub** tab.
-3. Paste your repository URL: `https://github.com/Dhanuskarthi/Natural-Language-Processing`
-4. Select `notebooks/colab_training.ipynb`.
-*(Alternatively: click "Upload", select the `notebooks/colab_training.ipynb` file from your computer, and open it.)*
+To make the Student vs. Teacher comparison completely fair:
+1. **Same Epochs & Seed**: Train the 4-layer Student (`layers [0, 3, 6, 9]`) for **6 epochs** (matching the Teacher's 6 epochs) with and without distillation, using the same seed (`42`) and `lr=3.5e-5`.
+2. **Dynamic ONNX Export & 8-bit Quantization**: Re-export 32-bit (FP32) ONNX with `dynamo=False` and quantize to 8-bit (INT8).
+3. **3x Repeated CPU Benchmark**: After downloading the models locally, run the benchmark **3 times** on the host CPU to record the **mean and standard deviation** of `p50` and `p95` latency before updating `registry.json`, charts, and `reports/report.md`.
+4. **Optional 8-Layer Student**: Train an 8-layer student (`layers [0, 2, 3, 5, 6, 8, 9, 11]`) for 6 epochs, export to 32-bit ONNX and 8-bit INT8, and add to `registry.json` only after all metrics are measured.
 
-### 2. Enable Free GPU
-1. In the top navigation menu, click **Runtime** > **Change runtime type**.
-2. Under **Hardware accelerator**, select **T4 GPU**.
-3. Click **Save**.
+---
 
-### 3. Run All Cells
-1. Click **Runtime** > **Run all** (or press `Ctrl + F9`).
-2. The notebook will automatically:
-   - Check GPU status (`nvidia-smi`).
-   - Clone the repository and install `requirements-train.txt`.
-   - Train the Teacher (`bert-base-uncased`) and Baseline (`distilbert-base-uncased`) for 6 epochs on the full Banking77 dataset (lr=3.5e-5).
-   - Run the Knowledge Distillation ablation study and save the top 4-layer student model.
-   - Export all models to ONNX FP32 and quantize to INT8.
-   - Evaluate all 9 variants on the full 3,080-sample test set.
-   - Print the final accuracy & compression matrix table.
-   - Bundle all trained models, ONNX files, and metric files into `compressroute_full_run.zip`.
+## Step-by-Step Instructions
 
-### 4. Download and Extract Files Locally
-1. The notebook triggers an automatic browser download of `compressroute_full_run.zip`.
-2. Move `compressroute_full_run.zip` into your local project root:
-   ```text
-   c:\Users\dhanu\Downloads\NLP\Project NLP\
+1. Open [`notebooks/colab_training.ipynb`](notebooks/colab_training.ipynb) in [Google Colab](https://colab.research.google.com/github/Dhanuskarthi/Natural-Language-Processing/blob/main/notebooks/colab_training.ipynb) or import it into [Kaggle](https://www.kaggle.com/code).
+2. Enable **T4 GPU** (and **Internet: On** if using Kaggle).
+3. Run all cells (~12–15 minutes).
+4. Download the smaller bundles (`results_only.zip`, `onnx_int8.zip`, `onnx_fp32.zip`) using the `FileLink` cell and extract them into your project root.
+5. On your local laptop, run the 3-repeat benchmark and regenerate charts:
+   ```powershell
+   .venv\Scripts\python.exe -m benchmark.run_benchmark
+   .venv\Scripts\python.exe -m benchmark.plot_results
    ```
-3. Extract `compressroute_full_run.zip` directly into the project root folder.
-   - This populates:
-     - `models/teacher_bert/`
-     - `models/baseline_distilbert/`
-     - `models/student_distilled/`
-     - `models/onnx/` (with all 6 `.onnx` files)
-     - `benchmark/results/` (with real accuracy metrics and ablation JSON/CSVs)
-
-### 5. Next Step
-Once you have extracted the files into your local project root, return here and say **"done"**. We will then proceed to **Step 5: Re-benchmark with real models on your CPU**.

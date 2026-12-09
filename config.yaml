@@ -39,7 +39,7 @@ distillation:
   temperature: 3.0
   alpha: 0.5
   learning_rate: 3.5e-5
-  num_epochs: 4
+  num_epochs: 6
 
 quantization:
   calibration_samples: 200
