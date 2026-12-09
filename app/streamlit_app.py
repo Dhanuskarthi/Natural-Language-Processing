@@ -22,6 +22,13 @@ from selector.constraint_parser import parse_constraints
 from selector.pareto import compute_pareto_frontier
 from app.database import init_db, save_feedback, get_feedback_records
 from app.banking_intents import get_intent_label, format_intent_name, generate_chatbot_response
+from app.inference import (
+    resolve_model_paths,
+    load_ort_session,
+    load_fast_tokenizer,
+    predict_with_session,
+    demo_fallback_prediction,
+)
 
 
 st.set_page_config(
@@ -53,9 +60,27 @@ def get_cached_registry():
 @st.cache_resource
 def load_onnx_session(onnx_path: str):
     """Loads and caches ONNX Runtime inference session."""
-    opts = ort.SessionOptions()
-    opts.intra_op_num_threads = 4
-    return ort.InferenceSession(onnx_path, opts, providers=["CPUExecutionProvider"])
+    return load_ort_session(onnx_path, num_threads=4)
+
+
+@st.cache_resource
+def load_cached_tokenizer(tok_path: str):
+    """Loads and caches fast `tokenizers.Tokenizer`."""
+    return load_fast_tokenizer(tok_path)
+
+
+def _get_hf_credentials():
+    """Reads optional HF_REPO_ID and HF_TOKEN from env or Streamlit secrets."""
+    repo_id = os.environ.get("HF_REPO_ID")
+    hf_token = os.environ.get("HF_TOKEN")
+    try:
+        if not repo_id and "HF_REPO_ID" in st.secrets:
+            repo_id = st.secrets["HF_REPO_ID"]
+        if not hf_token and "HF_TOKEN" in st.secrets:
+            hf_token = st.secrets["HF_TOKEN"]
+    except Exception:
+        pass
+    return repo_id, hf_token
 
 
 def run_live_inference(
@@ -63,75 +88,24 @@ def run_live_inference(
     text: str,
     models_dir: str = "models"
 ) -> Dict[str, Any]:
-    """Executes live single-utterance inference on user text if local models exist."""
-    onnx_file = None
+    """Executes live ONNX + tokenizers inference, or returns honest demo mode fallback."""
     name = model_entry.get("name", "")
+    repo_id, hf_token = _get_hf_credentials()
 
-    if "fp32" in name:
-        if "teacher" in name:
-            onnx_file = os.path.join(models_dir, "onnx", "teacher_bert_fp32.onnx")
-        elif "baseline" in name:
-            onnx_file = os.path.join(models_dir, "onnx", "baseline_distilbert_fp32.onnx")
-        elif "student" in name:
-            onnx_file = os.path.join(models_dir, "onnx", "student_distilled_fp32.onnx")
-    elif "int8" in name:
-        if "teacher" in name:
-            onnx_file = os.path.join(models_dir, "onnx", "teacher_bert_int8.onnx")
-        elif "baseline" in name:
-            onnx_file = os.path.join(models_dir, "onnx", "baseline_distilbert_int8.onnx")
-        elif "student" in name:
-            onnx_file = os.path.join(models_dir, "onnx", "student_distilled_int8.onnx")
+    with st.spinner("Loading model & tokenizer..."):
+        onnx_file, tok_file, err = resolve_model_paths(
+            model_name=name,
+            models_dir=models_dir,
+            hf_repo_id=repo_id,
+            hf_token=hf_token,
+        )
 
-    # If ONNX file is not available locally (e.g., on cloud demo), return honest fallback without fake predictions
-    if not (onnx_file and os.path.exists(onnx_file)):
-        p50_lat = model_entry.get("latency_ms", {}).get("bs1", {}).get("p50", None)
-        return {
-            "intent_id": None,
-            "confidence": None,
-            "latency_ms": p50_lat,
-            "is_live": False
-        }
+    if not (onnx_file and tok_file and os.path.exists(onnx_file) and os.path.exists(tok_file)):
+        return demo_fallback_prediction(model_entry, text, reason=err)
 
-    # Lazy import transformers only when live inference on local models is actually required
-    try:
-        from transformers import AutoTokenizer
-    except ImportError:
-        return {
-            "intent_id": None,
-            "confidence": None,
-            "latency_ms": p50_lat,
-            "is_live": False,
-            "error": "The transformers library is not installed in this environment. Run 'pip install -r requirements-train.txt' to enable live tokenizer."
-        }
-
-    tok_dir = os.path.join(models_dir, "teacher_bert")
-    if "distilbert" in name:
-        tok_dir = os.path.join(models_dir, "baseline_distilbert")
-    elif "student" in name:
-        tok_dir = os.path.join(models_dir, "student_distilled")
-
-    # Load local tokenizer if available, otherwise fallback to standard base model
-    if os.path.exists(tok_dir):
-        tokenizer = AutoTokenizer.from_pretrained(tok_dir)
-    else:
-        base_tok = "distilbert-base-uncased" if "distilbert" in name else "bert-base-uncased"
-        tokenizer = AutoTokenizer.from_pretrained(base_tok)
-
-    inputs = tokenizer(text, padding=True, truncation=True, max_length=64, return_tensors="np")
     sess = load_onnx_session(onnx_file)
-    ort_inputs = {"input_ids": inputs["input_ids"], "attention_mask": inputs["attention_mask"]}
-    t0 = time.perf_counter()
-    logits = sess.run(["logits"], ort_inputs)[0]
-    lat_ms = (time.perf_counter() - t0) * 1000.0
-    pred_idx = int(np.argmax(logits, axis=-1)[0])
-    exp_logits = np.exp(logits[0] - np.max(logits[0]))
-    confidence = float(exp_logits[pred_idx] / np.sum(exp_logits))
-    return {
-        "intent_id": pred_idx,
-        "confidence": confidence,
-        "latency_ms": round(lat_ms, 2),
-        "is_live": True
-    }
+    tok = load_cached_tokenizer(tok_file)
+    return predict_with_session(sess, tok, text, top_k=3)
 
 
 # ==============================================================================

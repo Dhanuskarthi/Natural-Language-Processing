@@ -1,0 +1,187 @@
+"""Lightweight ONNX + Hugging Face tokenizers inference engine for CompressRoute.
+
+Uses only `onnxruntime`, `tokenizers`, `huggingface_hub`, and `numpy` (no `torch` or `transformers`)
+so Streamlit Community Cloud builds stay small and fast.
+"""
+
+from typing import Dict, Any, List, Optional, Tuple
+import os
+import time
+import numpy as np
+import onnxruntime as ort
+
+from app.banking_intents import (
+    get_intent_label,
+    format_intent_name,
+    generate_chatbot_response,
+    keyword_match_intent,
+)
+
+
+MODEL_FILE_MAP: Dict[str, Dict[str, str]] = {
+    "teacher_bert_onnx_fp32": {
+        "onnx": "models/onnx/teacher_bert_fp32.onnx",
+        "hf_onnx": "teacher_bert_fp32.onnx",
+        "tok_dir": "models/teacher_bert",
+        "hf_tok": "teacher_bert/tokenizer.json",
+    },
+    "teacher_bert_onnx_int8": {
+        "onnx": "models/onnx/teacher_bert_int8.onnx",
+        "hf_onnx": "teacher_bert_int8.onnx",
+        "tok_dir": "models/teacher_bert",
+        "hf_tok": "teacher_bert/tokenizer.json",
+    },
+    "baseline_distilbert_onnx_fp32": {
+        "onnx": "models/onnx/baseline_distilbert_fp32.onnx",
+        "hf_onnx": "baseline_distilbert_fp32.onnx",
+        "tok_dir": "models/baseline_distilbert",
+        "hf_tok": "baseline_distilbert/tokenizer.json",
+    },
+    "baseline_distilbert_onnx_int8": {
+        "onnx": "models/onnx/baseline_distilbert_int8.onnx",
+        "hf_onnx": "baseline_distilbert_int8.onnx",
+        "tok_dir": "models/baseline_distilbert",
+        "hf_tok": "baseline_distilbert/tokenizer.json",
+    },
+    "student_distilled_onnx_fp32": {
+        "onnx": "models/onnx/student_distilled_fp32.onnx",
+        "hf_onnx": "student_distilled_fp32.onnx",
+        "tok_dir": "models/student_distilled",
+        "hf_tok": "student_distilled/tokenizer.json",
+    },
+    "student_distilled_onnx_int8": {
+        "onnx": "models/onnx/student_distilled_int8.onnx",
+        "hf_onnx": "student_distilled_int8.onnx",
+        "tok_dir": "models/student_distilled",
+        "hf_tok": "student_distilled/tokenizer.json",
+    },
+}
+
+
+def resolve_model_paths(
+    model_name: str,
+    models_dir: str = "models",
+    hf_repo_id: Optional[str] = None,
+    hf_token: Optional[str] = None,
+) -> Tuple[Optional[str], Optional[str], Optional[str]]:
+    """Resolves local ONNX and tokenizer.json paths, downloading from Hugging Face Hub if configured."""
+    spec = MODEL_FILE_MAP.get(model_name)
+    if spec is None:
+        return None, None, f"Model '{model_name}' does not have an ONNX export configured."
+
+    onnx_rel = spec["onnx"].replace("models/", "", 1)
+    local_onnx = os.path.join(models_dir, onnx_rel)
+
+    tok_rel = spec["tok_dir"].replace("models/", "", 1)
+    local_tok = os.path.join(models_dir, tok_rel, "tokenizer.json")
+
+    if os.path.exists(local_onnx) and os.path.exists(local_tok):
+        return local_onnx, local_tok, None
+
+    repo_id = hf_repo_id or os.environ.get("HF_REPO_ID")
+    token = hf_token or os.environ.get("HF_TOKEN")
+
+    if not repo_id:
+        return None, None, "Local ONNX model not found and HF_REPO_ID is not set."
+
+    try:
+        from huggingface_hub import hf_hub_download
+
+        onnx_path = local_onnx if os.path.exists(local_onnx) else hf_hub_download(
+            repo_id=repo_id,
+            filename=spec["hf_onnx"],
+            token=token,
+        )
+        tok_path = local_tok if os.path.exists(local_tok) else hf_hub_download(
+            repo_id=repo_id,
+            filename=spec["hf_tok"],
+            token=token,
+        )
+        return onnx_path, tok_path, None
+    except Exception as exc:
+        return None, None, f"Hugging Face Hub download failed: {exc}"
+
+
+def load_ort_session(onnx_path: str, num_threads: int = 4) -> ort.InferenceSession:
+    """Loads an ONNX Runtime CPU inference session."""
+    opts = ort.SessionOptions()
+    opts.intra_op_num_threads = num_threads
+    return ort.InferenceSession(onnx_path, opts, providers=["CPUExecutionProvider"])
+
+
+def load_fast_tokenizer(tok_path: str):
+    """Loads a fast Hugging Face `tokenizers.Tokenizer` from tokenizer.json without transformers/torch."""
+    from tokenizers import Tokenizer
+
+    tok = Tokenizer.from_file(tok_path)
+    tok.enable_truncation(max_length=64)
+    tok.enable_padding(pad_id=0, pad_token="[PAD]")
+    return tok
+
+
+def predict_with_session(
+    session: Any,
+    tokenizer: Any,
+    text: str,
+    top_k: int = 3,
+) -> Dict[str, Any]:
+    """Tokenizes text, runs ONNX inference, applies softmax, and returns top-k Banking77 intents."""
+    enc = tokenizer.encode(text)
+    input_ids = np.array([enc.ids], dtype=np.int64)
+    attention_mask = np.array([enc.attention_mask], dtype=np.int64)
+
+    t0 = time.perf_counter()
+    logits = session.run(["logits"], {"input_ids": input_ids, "attention_mask": attention_mask})[0][0]
+    lat_ms = (time.perf_counter() - t0) * 1000.0
+
+    # Numerically stable softmax
+    exp_logits = np.exp(logits - np.max(logits))
+    probs = exp_logits / np.sum(exp_logits)
+
+    top_indices = np.argsort(probs)[::-1][:top_k]
+    top_preds: List[Dict[str, Any]] = []
+    for idx in top_indices:
+        idx_int = int(idx)
+        raw_lbl = get_intent_label(idx_int)
+        top_preds.append({
+            "intent_id": idx_int,
+            "intent_label": raw_lbl,
+            "readable_name": format_intent_name(raw_lbl),
+            "confidence": float(probs[idx_int]),
+        })
+
+    best = top_preds[0]
+    return {
+        "is_live": True,
+        "mode": "live",
+        "intent_id": best["intent_id"],
+        "intent_label": best["intent_label"],
+        "readable_name": best["readable_name"],
+        "confidence": best["confidence"],
+        "latency_ms": round(lat_ms, 2),
+        "top3": top_preds,
+        "reply": generate_chatbot_response(best["intent_label"]),
+        "error": None,
+    }
+
+
+def demo_fallback_prediction(
+    model_entry: Dict[str, Any],
+    text: str,
+    reason: Optional[str] = None,
+) -> Dict[str, Any]:
+    """Honest fallback using keyword matching when no ONNX model is loaded. Never fakes confidence."""
+    matched_label = keyword_match_intent(text)
+    p50_lat = model_entry.get("latency_ms", {}).get("bs1", {}).get("p50", None)
+    return {
+        "is_live": False,
+        "mode": "demo mode (no model loaded)",
+        "intent_id": None,
+        "intent_label": matched_label,
+        "readable_name": format_intent_name(matched_label),
+        "confidence": None,
+        "latency_ms": p50_lat,
+        "top3": [],
+        "reply": generate_chatbot_response(matched_label),
+        "error": reason,
+    }
