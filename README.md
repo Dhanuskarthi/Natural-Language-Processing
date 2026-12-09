@@ -1,148 +1,94 @@
-# CompressRoute: Model Compression & Natural Language Intent Routing
+# CompressRoute: Model Compression, Benchmarking, and Intent Routing
 
-CompressRoute is an end-to-end NLP engineering framework designed to compress transformer models and recommend the optimal model variant based on user constraints (e.g. latency, memory, hardware budget, and accuracy requirements).
-
----
-
-## 🎯 Architecture & Overview
-
-CompressRoute combines two core paradigms:
-
-1. **Model Compression & Optimization**:
-   - **Teacher Model**: Fine-tuned `bert-base-uncased` on the 77-class Banking77 intent detection dataset.
-   - **Baseline**: Fine-tuned `distilbert-base-uncased`.
-   - **Knowledge Distillation**: Custom loss function ($\mathcal{L} = \alpha \mathcal{L}_{CE} + (1-\alpha) T^2 \mathcal{L}_{KL}$) training a lighter student model (4–6 layers) initialized from teacher weights.
-   - **Quantization & Graph Optimization**: Export models to ONNX FP32 and apply INT8 dynamic/static quantization using ONNX Runtime.
-   - **Comprehensive Benchmarking**: Hardware-specific profiling across batch sizes (1, 8, 32, 64) and sequence lengths (32, 128) recording p50/p95/p99 latency, throughput, memory footprint, and test accuracy in a standardized registry (`benchmark/results/registry.json`).
-
-2. **Intelligent NLP Model Selector**:
-   - **Task Classification**: Identifies user NLP tasks (intent classification, sentiment analysis, summarization, QA, translation) from plain English prompts.
-   - **Constraint Parsing**: Extracts latency bounds (e.g., "< 20ms"), memory restrictions, and hardware targets (CPU, GPU, Edge) using rule-based and regex parsing.
-   - **Multi-Objective Scoring & Pareto Frontier**: Ranks compatible candidates using Pareto-optimality and customizable weighting presets (*Max Accuracy*, *Balanced*, *Fastest*, *Edge*).
-   - **Interactive Streamlit Interface**: Real-time evaluation, trade-off visualizations, side-by-side metric comparison, and live interactive model inference.
+CompressRoute compares **32-bit (FP32)** and **8-bit (INT8)** transformer models on Banking77 intent classification (77 banking intents, 3,080 test queries) and recommends the best model for your speed, size, and hardware limits inside an interactive Streamlit app.
 
 ---
 
-## 📁 Repository Layout
+## What It Does
 
-```text
-Natural-Language-Processing/
-├── config.yaml              # Central configuration (hyperparameters, paths, weights)
-├── requirements.txt         # Pinned project dependencies
-├── README.md                # Project documentation and reproduction guide
-├── .gitignore               # Strict exclusion of heavy weights, caches, and datasets
-├── data/                    # Dataset loading, inspection, and fixed split logic
-├── compress/                # Fine-tuning, distillation, ONNX export, and quantization
-│   ├── data_utils.py        # Banking77 loading, stats, and deterministic splits
-│   ├── finetune_teacher.py  # Teacher (BERT) and baseline (DistilBERT) training
-│   ├── distill.py           # Custom KD trainer with temperature & alpha scaling
-│   ├── export_onnx.py       # ONNX FP32 graph export and parity verification
-│   └── quantize.py          # INT8 dynamic and static calibration
-├── benchmark/               # Benchmarking suite & model registry
-│   ├── metrics.py           # Accuracy, Macro-F1, latency, throughput, memory profiler
-│   ├── run_benchmark.py     # Multi-batch / multi-length execution harness
-│   └── results/             # registry.json, trade-off charts, latency curves    
-├── selector/                # Task detection, constraint extraction, and ranking
-│   ├── task_classifier.py   # NLP task detector
-│   ├── constraint_parser.py # Regex/rule engine for SLA and hardware bounds
-│   ├── scoring.py           # Multi-objective normalized scoring engine
-│   ├── pareto.py            # Non-dominated Pareto frontier extraction
-│   └── explain.py           # Natural language justification generator
-├── app/                     # Interactive UI
-│   └── streamlit_app.py     # Streamlit web application with SQLite feedback store
-├── tests/                   # Automated unit and integration tests
-├── notebooks/               # Colab / Kaggle reproducible training notebooks
-└── reports/                 # Comprehensive final technical report
-```
+1. **Compresses and Compares Models**: Benchmarks 9 variants across 12-layer `bert-base-uncased` (Teacher), 6-layer `distilbert-base-uncased` (Baseline), and a 4-layer Student in both **32-bit (FP32)** and **8-bit (INT8)** ONNX formats.
+2. **Constraint-Aware Model Selector**: Reads plain-English requirements (e.g., `"bank chatbot, CPU only, under 25 ms"`), detects the NLP task, filters out models that miss latency/size limits, highlights the Pareto frontier, and explains each pick in simple words.
+3. **Interactive Dashboard & Banking77 Chatbot**: Includes a **Recommend** tab, **32-bit vs 8-bit** comparison charts, **Pareto Charts**, a **Banking77 Support Chatbot** (with a live 32-bit vs 8-bit Compare toggle), and SQLite feedback logging.
 
 ---
 
-## 🚀 Quickstart & Setup
+## Results Table: 32-bit (FP32) vs 8-bit (INT8)
 
-### 1. Environment Installation
-Ensure Python 3.10+ is installed (Python 3.11 recommended):
+All accuracies were measured on the **3,080-sample Banking77 test set**; latencies and sizes were measured on an **AMD Ryzen 3 7320U CPU** (4 threads, batch size 1):
+
+| Model Variant | Format & Precision | Test Accuracy | Size (MB) | BS=1 $p_{50}$ (ms) | BS=1 $p_{95}$ (ms) | Throughput (smp/s) | Speedup vs PyTorch 32-bit ($p_{50}$) | Speedup vs ONNX 32-bit ($p_{50}$) |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **BERT-base Teacher** | PyTorch 32-bit (FP32) | 93.15% | 417.89 | 130.73 | 190.70 | 6.98 | 1.00x | — |
+| **BERT-base Teacher** | ONNX 32-bit (FP32) | 93.15% | 417.99 | 67.00 | 86.76 | 14.63 | 1.95x | 1.00x |
+| **BERT-base Teacher** | ONNX 8-bit (INT8) | 92.70% | 173.16 | 38.75 | 53.99 | 24.79 | 3.37x | 1.73x |
+| **DistilBERT Baseline** | PyTorch 32-bit (FP32) | 91.95% | 255.65 | 93.32 | 120.59 | 10.16 | 1.40x | — |
+| **DistilBERT Baseline** | ONNX 32-bit (FP32) | 91.95% | 255.70 | 50.47 | 112.00 | 16.27 | 2.59x | 1.33x |
+| **DistilBERT Baseline** | ONNX 8-bit (INT8) | 91.33% | 132.36 | 18.58 | **21.18** | 54.32 | 7.04x | 3.61x |
+| **Student 4-Layer** | PyTorch 32-bit (FP32) | 90.10% | 201.57 | 37.07 | 43.04 | 26.70 | 3.53x | 1.81x |
+| **Student 4-Layer** | ONNX 32-bit (FP32) | 90.10% | 201.61 | 21.45 | 22.50 | 47.94 | 6.09x | 3.12x |
+| **Student 4-Layer** | ONNX 8-bit (INT8) | 89.90% | **118.77** | **13.41** | 21.57 | **71.30** | **9.75x** | **5.00x** |
+
+---
+
+## How to Run Locally
 
 ```bash
-# Clone the repository
+# 1. Clone and create virtual environment
 git clone https://github.com/Dhanuskarthi/Natural-Language-Processing.git
 cd Natural-Language-Processing
-
-# Create and activate a virtual environment
 python -m venv .venv
-# On Windows:
-.venv\Scripts\activate
-# On Linux/macOS:
-source .venv/bin/activate
-```
+.venv\Scripts\activate      # Windows (or: source .venv/bin/activate on Linux/macOS)
 
-#### Choose Dependency Profile:
-
-**Option A: Lightweight App & Cloud Deployment (Streamlit Community Cloud)**
-Installs only UI and inference runtime libraries (~150MB, no PyTorch needed):
-```bash
+# 2. Install lightweight app dependencies (no PyTorch required)
 pip install -r requirements.txt
+
+# 3. Launch the Streamlit app (one command)
+python -m streamlit run streamlit_app.py
 ```
 
-**Option B: Full Training, Distillation & Benchmarking Pipeline**
-Installs PyTorch, Hugging Face, ONNX export, and testing suites (~2.5GB):
+### Optional: Load ONNX Models from Hugging Face Hub on Cloud
+Set `HF_REPO_ID` (and optional `HF_TOKEN` for private repos) as environment variables or Streamlit secrets. If not set, the Chatbot falls back cleanly to keyword matching in `demo mode (no model loaded)`.
+
+### App Tabs
+- **Recommend**: Enter your constraints, view parsed chips, Top-3 cards, or closest fallback if no model fits.
+- **32-bit vs 8-bit**: Side-by-side table and grouped bar charts comparing FP32 vs INT8.
+- **Chatbot**: Live Banking77 intent chat with top-3 disambiguation (`< 50%` confidence) and a 32-bit vs 8-bit Compare toggle.
+- **Charts**: Interactive Plotly Accuracy vs $p_{95}$ Latency scatter plot with Pareto frontier.
+- **About and Limits**: Project summary, known limitations, and SQLite feedback table.
+
+*(To capture screenshots of each tab for your slides, run `python -m streamlit run streamlit_app.py` and open `http://localhost:8501`.)*
+
+---
+
+## How to Retrain
+
+Heavy GPU training runs on Google Colab or Kaggle using `requirements-train.txt`. See [`RUN_ON_COLAB.md`](RUN_ON_COLAB.md) and [`notebooks/colab_training.ipynb`](notebooks/colab_training.ipynb).
+
 ```bash
 pip install -r requirements-train.txt
+python -m pytest tests -q
 ```
 
-### 2. Verification
-Check that key runtimes are ready:
-```bash
-# For lightweight app mode:
-python -c "import streamlit, onnxruntime, sklearn; print('App Environment OK!')"
+---
 
-# For full training mode:
-python -c "import torch, transformers, onnxruntime; print('Training Environment OK!')"
-```
+## Known Limitations
 
-### 3. CPU Fast Testing Mode
-All training scripts support the `--fast` flag, which executes on a small stratified subset with 1 epoch for quick end-to-end validation without a GPU.
+- **Single Laptop CPU**: All latency and memory figures were measured on one laptop CPU (`AMD Ryzen 3 7320U`, 4 threads).
+- **Noisy Latency**: Single-run latency has normal CPU jitter (`21.18 ms` vs `21.57 ms` $p_{95}$).
+- **Unequal Epochs**: Teacher and DistilBERT trained for 6 epochs, while the 4-layer Student trained for 4 epochs.
+- **DistilBERT INT8 vs Student INT8**: DistilBERT 8-bit (`91.33%`) outperforms Student 8-bit (`89.90%`) at similar $p_{95}$ speed.
+- **Selector Evaluation**: Expected labels in `tests/evaluate_selector.py` are rule-based checks, not a blind independent benchmark.
 
-```bash
-# Step 1: Train teacher & baseline in fast mode
-python -m compress.finetune_teacher --fast
+---
 
-# Step 2: Distill teacher into 4-layer student
-python -m compress.distill --fast
+## Team Roles (Team of 2)
 
-# Step 3: Export models to ONNX FP32 and quantize to INT8
-python -m compress.export_onnx
-python -m compress.quantize --fast
+- **Dhanuskarthi**: Model training, distillation, ONNX export, INT8 quantization, benchmarking pipeline, and Hugging Face Hub integration.
+- **Kishore**: Selector engine (task classifier, constraint parser, Pareto scoring), Streamlit UI, Banking77 chatbot, testing, and documentation.
 
-# Step 4: Benchmark all 9 variants and generate Pareto charts
-python -m benchmark.run_benchmark --fast
-python -m benchmark.plot_results
+---
 
-# Step 5: Train NLP task classifier and test routing engine
-python -m selector.task_classifier
-python -m selector.route
-
-# Step 6: Launch interactive Streamlit web dashboard
-streamlit run app/streamlit_app.py
-
-# Step 7: Run automated test suite across all phases
-pytest tests/
-```
-
-### 4. Key Results (32-bit FP32 vs 8-bit INT8 on Banking77, 3,080 Test Samples)
-
-| Model Variant | Format & Precision | Test Accuracy | Size (MB) | BS=1 $p_{50}$ (ms) | BS=1 $p_{95}$ (ms) | Speedup vs PyTorch 32-bit Teacher ($p_{50}$) | Speedup vs ONNX 32-bit Teacher ($p_{50}$) |
-| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| **BERT-base Teacher** | PyTorch 32-bit (FP32) | 93.15% | 417.89 | 130.73 | 190.70 | 1.00x | — |
-| **BERT-base Teacher** | ONNX 32-bit (FP32) | 93.15% | 417.99 | 67.00 | 86.76 | 1.95x | 1.00x |
-| **BERT-base Teacher** | ONNX 8-bit (INT8) | 92.70% | 173.16 | 38.75 | 53.99 | 3.37x | 1.73x |
-| **DistilBERT Baseline** | ONNX 8-bit (INT8) | 91.33% | 132.36 | 18.58 | 21.18 | 7.04x | 3.61x |
-| **Student 4-Layer** | ONNX 8-bit (INT8) | 89.90% | 118.77 | 13.41 | 21.57 | 9.75x | 5.00x |
-
-### 5. Technical Report & Results
-For comprehensive experimental findings, Pareto analysis, and deployment playbooks, see:
-- 📖 [Technical Project Report](reports/report.md)
-- 📊 [Trade-off Chart (Accuracy vs. p95 Latency)](reports/tradeoff_accuracy_latency.png)
-- 📈 [Batch Scaling Latency Curves](reports/batch_scaling_latency.png)
-- ⚡ [Throughput Scaling Curves](reports/throughput_scaling.png)
-- 🗄️ [Measured Registry Database](benchmark/results/registry.json)
-
+## Reports & Data
+- [Technical Report](reports/report.md)
+- [Review 1 Summary (32-bit vs 8-bit)](docs/REVIEW1.md)
+- [Model Registry](benchmark/results/registry.json)
