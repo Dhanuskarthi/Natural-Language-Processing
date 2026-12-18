@@ -30,47 +30,45 @@ def generate_recommendation_reason(
     rank: int = 1,
     onnx_teacher: Optional[Dict[str, Any]] = None
 ) -> str:
-    """Generates an intuitive, number-backed explanation for a recommended model."""
-    m_lat = model["latency_ms"]["bs1"]["p95"]
+    """Generates a short, plain-words explanation using exact registry numbers."""
     m_p50 = model["latency_ms"]["bs1"]["p50"]
-    m_thr = model["throughput"]["bs1"]
     m_size = model["size_mb"]
-    m_acc = model["accuracy"] * 100
-    is_pareto = model.get("is_pareto", False)
+    m_acc = model["accuracy"] * 100.0
 
-    if teacher is None or model["name"] == teacher["name"]:
+    # Prefer ONNX 32-bit BERT as the speed/size comparison baseline when available
+    base = onnx_teacher if onnx_teacher is not None else teacher
+    base_label = "ONNX 32-bit BERT" if onnx_teacher is not None else "PyTorch 32-bit BERT"
+
+    if base is None or model["name"] == base["name"]:
         return (
-            f"Rank #{rank}: PyTorch 32-bit (FP32) Teacher offering peak accuracy "
-            f"({m_acc:.2f}%) with {m_p50:.1f}ms p50 / {m_lat:.1f}ms p95 latency and {m_size:.1f}MB size."
+            f"{m_acc:.1f}% accurate, {m_p50:.0f} ms per question, {m_size:.0f} MB. "
+            f"This is the full {base_label} baseline."
         )
 
-    t_lat = teacher["latency_ms"]["bs1"]["p95"]
-    t_p50 = teacher["latency_ms"]["bs1"]["p50"]
-    t_thr = teacher["throughput"]["bs1"]
-    t_size = teacher["size_mb"]
-    t_acc = teacher["accuracy"] * 100
+    b_p50 = base["latency_ms"]["bs1"]["p50"]
+    b_size = base["size_mb"]
+    b_acc = base["accuracy"] * 100.0
 
-    speedup_pt = t_p50 / max(m_p50, 0.01)
-    size_saving = (1.0 - (m_size / max(t_size, 0.01))) * 100
-    acc_diff = m_acc - t_acc
+    speedup = b_p50 / max(m_p50, 0.01)
+    size_saving = (1.0 - (m_size / max(b_size, 0.01))) * 100.0
+    acc_diff = m_acc - b_acc
 
-    acc_str = f"+{acc_diff:.2f}% higher" if acc_diff >= 0 else f"{abs(acc_diff):.2f}% lower"
-    pareto_badge = "Pareto-optimal" if is_pareto else "Viable option"
+    if abs(acc_diff) < 0.05:
+        acc_phrase = "matches its accuracy"
+    elif acc_diff > 0:
+        acc_phrase = f"gains {acc_diff:.1f} points of accuracy"
+    else:
+        acc_phrase = f"loses {abs(acc_diff):.1f} points of accuracy"
 
-    onnx_note = ""
-    if onnx_teacher and model["name"] != onnx_teacher["name"]:
-        o_p50 = onnx_teacher["latency_ms"]["bs1"]["p50"]
-        speedup_onnx = o_p50 / max(m_p50, 0.01)
-        onnx_note = f" ({speedup_onnx:.2f}x faster than ONNX 32-bit Teacher)"
+    if size_saving >= 1.0:
+        size_phrase = f"{size_saving:.0f}% smaller than {base_label}"
+    else:
+        size_phrase = f"about the same size as {base_label}"
 
-    reason = (
-        f"Rank #{rank} ({pareto_badge}): {speedup_pt:.2f}x faster median latency than PyTorch 32-bit Teacher"
-        f"{onnx_note} ({m_p50:.1f}ms p50 / {m_lat:.1f}ms p95, {m_thr:.1f} smp/s), "
-        f"{size_saving:.1f}% smaller ({m_size:.1f}MB vs {t_size:.1f}MB), "
-        f"and {acc_str} accuracy ({m_acc:.2f}% vs {t_acc:.2f}%)."
+    return (
+        f"{m_acc:.1f}% accurate, {m_p50:.0f} ms per question, {m_size:.0f} MB. "
+        f"It is {size_phrase} and about {speedup:.1f}x faster, and {acc_phrase}."
     )
-
-    return reason
 
 
 def generate_no_fit_explanation(
