@@ -1,13 +1,17 @@
-"""Banking support chatbot tab: clean chat UI with 32-bit vs 8-bit Compare toggle."""
+"""Banking support chatbot tab: small talk, out-of-scope handling, top-3 expander, and Compare toggle."""
 
 from typing import Dict, Any, List, Callable, Optional
 import os
 import streamlit as st
 
 from selector.route import select
-from app.banking_intents import generate_chatbot_response
+from app.banking_intents import generate_chatbot_response, handle_small_talk
 from app.database import save_feedback
-from app.inference import MODEL_FILE_MAP
+from app.inference import (
+    MODEL_FILE_MAP,
+    LOW_CONFIDENCE_THRESHOLD,
+    OUT_OF_SCOPE_THRESHOLD,
+)
 
 
 SAMPLE_QUESTIONS: List[str] = [
@@ -58,7 +62,7 @@ def render_chatbot_tab(
     registry: List[Dict[str, Any]],
     infer_fn: Callable[[Dict[str, Any], str], Dict[str, Any]],
 ) -> None:
-    """Renders the simplified Banking support chatbot tab."""
+    """Renders the Banking support chatbot tab."""
     st.subheader("Banking support chatbot")
     st.write("A demo that understands 77 banking questions. It is not a real bank assistant.")
 
@@ -76,7 +80,6 @@ def render_chatbot_tab(
         0,
     )
 
-    # One row: model picker + Compare toggle
     c_sel, c_cmp = st.columns([3, 2])
     with c_sel:
         selected_display = st.selectbox(
@@ -92,6 +95,7 @@ def render_chatbot_tab(
             value=False,
             key="chatbot_compare_toggle",
         )
+        st.caption("Same question, same model family, different number size (32-bit vs 8-bit)")
 
     if "chat_history" not in st.session_state:
         st.session_state["chat_history"] = []
@@ -116,62 +120,92 @@ def render_chatbot_tab(
                 "role": "user",
                 "content": active_prompt,
                 "caption": None,
-                "top3": [],
+                "disambig_options": [],
+                "show_samples": False,
+                "all_top3": [],
                 "query": active_prompt,
                 "model_name": None,
+                "is_small_talk": False,
             }
         )
 
-        res = infer_fn(chosen_model, active_prompt)
-
-        if res.get("is_live"):
-            conf = res["confidence"]
-            lat = res["latency_ms"]
-            readable = res["readable_name"]
-
-            if conf < 0.5:
-                reply_text = "I am not sure, did you mean one of these?"
-                top3 = res.get("top3", [])
-            else:
-                reply_text = res["reply"]
-                top3 = []
-
-            caption = f"{readable} | {conf * 100:.0f}% sure | {lat:.1f} ms | {selected_display}"
-        else:
-            readable = res.get("readable_name", "Unknown")
-            reply_text = res["reply"]
-            top3 = []
-            caption = f"Demo mode (no model loaded) | {readable}"
-
-        st.session_state["chat_history"].append(
-            {
-                "role": "assistant",
-                "content": reply_text,
-                "caption": caption,
-                "top3": top3,
-                "query": active_prompt,
-                "model_name": selected_display,
-            }
-        )
-
-        if compare_mode:
-            pair = _find_pair_models(chosen_model, registry)
-            fp32_res = infer_fn(pair["fp32"], active_prompt) if pair["fp32"] else None
-            int8_res = infer_fn(pair["int8"], active_prompt) if pair["int8"] else None
-            st.session_state["last_compare"] = {
-                "query": active_prompt,
-                "fp32_model": pair["fp32"]["display_name"] if pair["fp32"] else "32-bit (FP32) unavailable",
-                "int8_model": pair["int8"]["display_name"] if pair["int8"] else "8-bit (INT8) unavailable",
-                "fp32": fp32_res,
-                "int8": int8_res,
-            }
-        else:
+        small_talk_reply = handle_small_talk(active_prompt)
+        if small_talk_reply is not None:
+            st.session_state["chat_history"].append(
+                {
+                    "role": "assistant",
+                    "content": small_talk_reply,
+                    "caption": "Small talk | Model not called",
+                    "disambig_options": [],
+                    "show_samples": True,
+                    "all_top3": [],
+                    "query": active_prompt,
+                    "model_name": selected_display,
+                    "is_small_talk": True,
+                }
+            )
             st.session_state["last_compare"] = None
+        else:
+            res = infer_fn(chosen_model, active_prompt)
+            top3 = res.get("top3", [])
 
-    # Find index of latest assistant reply so thumbs up/down appear only on it
+            if res.get("is_live"):
+                conf = res["confidence"]
+                lat = res["latency_ms"]
+                readable = res["readable_name"]
+
+                if conf < OUT_OF_SCOPE_THRESHOLD:
+                    reply_text = "I can only help with banking questions."
+                    disambig_opts = []
+                    show_samples = True
+                elif conf < LOW_CONFIDENCE_THRESHOLD:
+                    reply_text = "I am not sure about that. Did you mean:"
+                    disambig_opts = top3
+                    show_samples = False
+                else:
+                    reply_text = res["reply"]
+                    disambig_opts = []
+                    show_samples = False
+
+                caption = f"{readable} | {conf * 100:.0f}% sure | {lat:.1f} ms | {selected_display}"
+            else:
+                readable = res.get("readable_name", "Unknown")
+                reply_text = res["reply"]
+                disambig_opts = []
+                show_samples = False
+                caption = f"Demo mode (no model loaded) | {readable}"
+
+            st.session_state["chat_history"].append(
+                {
+                    "role": "assistant",
+                    "content": reply_text,
+                    "caption": caption,
+                    "disambig_options": disambig_opts,
+                    "show_samples": show_samples,
+                    "all_top3": top3,
+                    "query": active_prompt,
+                    "model_name": selected_display,
+                    "is_small_talk": False,
+                }
+            )
+
+            if compare_mode:
+                pair = _find_pair_models(chosen_model, registry)
+                fp32_res = infer_fn(pair["fp32"], active_prompt) if pair["fp32"] else None
+                int8_res = infer_fn(pair["int8"], active_prompt) if pair["int8"] else None
+                st.session_state["last_compare"] = {
+                    "query": active_prompt,
+                    "fp32_model": pair["fp32"]["display_name"] if pair["fp32"] else "32-bit (FP32) unavailable",
+                    "int8_model": pair["int8"]["display_name"] if pair["int8"] else "8-bit (INT8) unavailable",
+                    "fp32": fp32_res,
+                    "int8": int8_res,
+                }
+            else:
+                st.session_state["last_compare"] = None
+
     history = st.session_state["chat_history"]
     last_bot_idx = max(
-        (i for i, m in enumerate(history) if m["role"] == "assistant"),
+        (i for i, m in enumerate(history) if m["role"] == "assistant" and not m.get("is_small_talk")),
         default=-1,
     )
 
@@ -181,10 +215,10 @@ def render_chatbot_tab(
             if msg.get("caption"):
                 st.caption(msg["caption"])
 
-            # Top-3 disambiguation buttons when confidence < 50%
-            if msg.get("top3"):
-                t_cols = st.columns(len(msg["top3"]))
-                for c_idx, opt in enumerate(msg["top3"]):
+            # Top-3 disambiguation buttons when confidence < 0.50
+            if msg.get("disambig_options"):
+                t_cols = st.columns(len(msg["disambig_options"]))
+                for c_idx, opt in enumerate(msg["disambig_options"]):
                     btn_label = f"{opt['readable_name']} ({opt['confidence']*100:.0f}%)"
                     if t_cols[c_idx].button(btn_label, key=f"disambig_{msg_idx}_{c_idx}"):
                         chosen_reply = generate_chatbot_response(opt["intent_label"])
@@ -193,12 +227,60 @@ def render_chatbot_tab(
                                 "role": "assistant",
                                 "content": chosen_reply,
                                 "caption": f"{opt['readable_name']} | Selected by user",
-                                "top3": [],
+                                "disambig_options": [],
+                                "show_samples": False,
+                                "all_top3": [],
                                 "query": msg.get("query"),
                                 "model_name": msg.get("model_name"),
+                                "is_small_talk": False,
                             }
                         )
                         st.rerun()
+
+            # Sample question buttons for small talk or out-of-scope (< 0.20)
+            if msg.get("show_samples"):
+                s_cols = st.columns(len(SAMPLE_QUESTIONS))
+                for s_idx, sq in enumerate(SAMPLE_QUESTIONS):
+                    if s_cols[s_idx].button(sq, key=f"oos_sample_{msg_idx}_{s_idx}"):
+                        res_sq = infer_fn(chosen_model, sq)
+                        st.session_state["chat_history"].append(
+                            {
+                                "role": "user",
+                                "content": sq,
+                                "caption": None,
+                                "disambig_options": [],
+                                "show_samples": False,
+                                "all_top3": [],
+                                "query": sq,
+                                "model_name": None,
+                                "is_small_talk": False,
+                            }
+                        )
+                        cap = (
+                            f"{res_sq['readable_name']} | {res_sq['confidence']*100:.0f}% sure | {res_sq['latency_ms']:.1f} ms | {selected_display}"
+                            if res_sq.get("is_live")
+                            else f"Demo mode (no model loaded) | {res_sq.get('readable_name', '')}"
+                        )
+                        st.session_state["chat_history"].append(
+                            {
+                                "role": "assistant",
+                                "content": res_sq["reply"],
+                                "caption": cap,
+                                "disambig_options": [],
+                                "show_samples": False,
+                                "all_top3": res_sq.get("top3", []),
+                                "query": sq,
+                                "model_name": selected_display,
+                                "is_small_talk": False,
+                            }
+                        )
+                        st.rerun()
+
+            # Small "Other possible meanings" expander under model answers
+            if msg.get("all_top3"):
+                with st.expander("Other possible meanings", expanded=False):
+                    for opt in msg["all_top3"]:
+                        st.write(f"- {opt['readable_name']}: {opt['confidence'] * 100:.1f}%")
 
             # Thumbs up/down only on the latest bot reply
             if msg_idx == last_bot_idx and msg.get("query"):

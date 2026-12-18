@@ -187,6 +187,8 @@ def main() -> None:
         render_about_tab(
             st.session_state.get("active_query", ""),
             st.session_state.get("last_recommended_model", ""),
+            registry=registry,
+            infer_fn=run_live_inference,
         )
 
 

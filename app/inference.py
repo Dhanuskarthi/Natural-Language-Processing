@@ -21,6 +21,9 @@ from app.banking_intents import (
     keyword_match_intent,
 )
 
+LOW_CONFIDENCE_THRESHOLD = 0.50
+OUT_OF_SCOPE_THRESHOLD = 0.20
+
 
 MODEL_FILE_MAP: Dict[str, Dict[str, str]] = {
     "teacher_bert_onnx_fp32": {

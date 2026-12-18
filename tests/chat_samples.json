@@ -1,0 +1,82 @@
+[
+  {
+    "text": "How do I locate my card?",
+    "expected_intent": "card_arrival"
+  },
+  {
+    "text": "Why won't my card show up on the app?",
+    "expected_intent": "card_linking"
+  },
+  {
+    "text": "I need to know your exchange rates.",
+    "expected_intent": "exchange_rate"
+  },
+  {
+    "text": "I purchased something in a foreign currency but the rate applied is wrong",
+    "expected_intent": "card_payment_wrong_exchange_rate"
+  },
+  {
+    "text": "My statement has a dollar I have been charged showing up on it.",
+    "expected_intent": "extra_charge_on_statement"
+  },
+  {
+    "text": "My withdrawl is still pending.  Why?",
+    "expected_intent": "pending_cash_withdrawal"
+  },
+  {
+    "text": "If I request that my funds be held, what currencies do you use?",
+    "expected_intent": "fiat_currency_support"
+  },
+  {
+    "text": "I need my card now!",
+    "expected_intent": "card_delivery_estimate"
+  },
+  {
+    "text": "When traveling, can I auto top-up my card at certain times?",
+    "expected_intent": "automatic_top_up"
+  },
+  {
+    "text": "I've tried my card a bunch of times and it never worked.",
+    "expected_intent": "card_not_working"
+  },
+  {
+    "text": "May I exchange currencies with this?",
+    "expected_intent": "exchange_via_app"
+  },
+  {
+    "text": "I can't find my card and think it may have been stolen.",
+    "expected_intent": "lost_or_stolen_card"
+  },
+  {
+    "text": "how old do i need to be to get an account for myself",
+    "expected_intent": "age_limit"
+  },
+  {
+    "text": "How do I get my PIN unlocked?",
+    "expected_intent": "pin_blocked"
+  },
+  {
+    "text": "Are contactless payments enabled on my new card?",
+    "expected_intent": "contactless_not_working"
+  },
+  {
+    "text": "how much do you charge to accept transfers",
+    "expected_intent": "top_up_by_bank_transfer_charge"
+  },
+  {
+    "text": "My card was topped this morning but I can't see the funds. Why didn't it complete?",
+    "expected_intent": "pending_top_up"
+  },
+  {
+    "text": "I made a transaction this morning and would like to revert it.",
+    "expected_intent": "cancel_transfer"
+  },
+  {
+    "text": "can you limit my top up?",
+    "expected_intent": "top_up_limits"
+  },
+  {
+    "text": "I didn't get all the cash I requested for at the ATM",
+    "expected_intent": "wrong_amount_of_cash_received"
+  }
+]
