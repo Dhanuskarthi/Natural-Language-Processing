@@ -114,8 +114,10 @@ def load_fast_tokenizer(tok_path: str):
     from tokenizers import Tokenizer
 
     tok = Tokenizer.from_file(tok_path)
-    tok.enable_truncation(max_length=64)
-    tok.enable_padding(pad_id=0, pad_token="[PAD]")
+    if hasattr(tok, "enable_truncation"):
+        tok.enable_truncation(max_length=64)
+    if hasattr(tok, "enable_padding"):
+        tok.enable_padding(pad_id=0, pad_token="[PAD]")
     return tok
 
 
@@ -127,8 +129,14 @@ def predict_with_session(
 ) -> Dict[str, Any]:
     """Tokenizes text, runs ONNX inference, applies softmax, and returns top-k Banking77 intents."""
     enc = tokenizer.encode(text)
-    input_ids = np.array([enc.ids], dtype=np.int64)
-    attention_mask = np.array([enc.attention_mask], dtype=np.int64)
+    ids = list(enc.ids)
+    mask = list(enc.attention_mask)
+    if len(ids) > 64:
+        ids = ids[:63] + [102]
+        mask = mask[:64]
+
+    input_ids = np.array([ids], dtype=np.int64)
+    attention_mask = np.array([mask], dtype=np.int64)
 
     t0 = time.perf_counter()
     logits = session.run(["logits"], {"input_ids": input_ids, "attention_mask": attention_mask})[0][0]

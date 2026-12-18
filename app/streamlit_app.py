@@ -139,9 +139,12 @@ def run_live_inference(
     if not (onnx_file and tok_file and os.path.exists(onnx_file) and os.path.exists(tok_file)):
         return demo_fallback_prediction(model_entry, text, reason=err)
 
-    sess = load_onnx_session(onnx_file)
-    tok = load_cached_tokenizer(tok_file)
-    return predict_with_session(sess, tok, text, top_k=3)
+    try:
+        sess = load_onnx_session(onnx_file)
+        tok = load_cached_tokenizer(tok_file)
+        return predict_with_session(sess, tok, text, top_k=3)
+    except Exception as exc:
+        return demo_fallback_prediction(model_entry, text, reason=f"Inference error: {exc}")
 
 
 def _init_sidebar_state() -> None:
