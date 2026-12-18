@@ -127,6 +127,8 @@ def run_live_inference(
     """Executes live ONNX + tokenizers inference, or returns honest demo mode fallback."""
     name = model_entry.get("name", "")
     repo_id, hf_token = _get_hf_credentials()
+    if not repo_id and models_dir == "models":
+        repo_id = "Dhanuskarthi/compressroute-models"
 
     with st.spinner("Loading model and tokenizer..."):
         onnx_file, tok_file, err = resolve_model_paths(

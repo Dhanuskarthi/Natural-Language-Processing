@@ -164,9 +164,10 @@ def render_chatbot_tab(
             intent_lbl = res.get("intent_label", "")
             bench_lat = res.get("latency_ms")
             lat_note = f" | Benchmark p50: {bench_lat:.2f} ms" if bench_lat is not None else ""
+            err_note = f" | Reason: {res['error']}" if res.get("error") else ""
             reply_text = res["reply"]
             top3 = []
-            caption = f"Mode: {res.get('mode', 'demo mode (no model loaded)')} | Keyword match: {readable} ({intent_lbl}){lat_note}"
+            caption = f"Mode: {res.get('mode', 'demo mode (no model loaded)')} | Keyword match: {readable} ({intent_lbl}){lat_note}{err_note}"
 
         st.session_state["chat_history"].append(
             {
