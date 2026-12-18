@@ -37,69 +37,107 @@ def _compute_fp32_vs_int8_summary(registry: List[Dict[str, Any]]) -> str:
 
 
 def render_compare_tab(registry: List[Dict[str, Any]]) -> None:
-    """Renders the simplified 32-bit vs 8-bit comparison tab."""
+    """Renders the 32-bit vs 8-bit comparison tab."""
     st.subheader("32-bit vs 8-bit")
     st.info(_compute_fp32_vs_int8_summary(registry))
 
-    rows = []
-    onnx_rows = []
-    for m in registry:
-        prec_label = "8-bit (INT8)" if m["precision"] == "INT8" else "32-bit (FP32)"
-        runtime = "ONNX" if "onnx" in m["name"] else "PyTorch"
-        row = {
+    st.markdown(
+        "**How to read this:** Normal AI models store weights as **32-bit (FP32)** decimal numbers (4 bytes each). "
+        "**8-bit (INT8)** rounds those weights into compact whole numbers (1 byte each), which cuts disk size by more than half "
+        "and lets a normal CPU run math faster with almost the same accuracy."
+    )
+
+    # 6 ONNX models sorted by family, with best value marked in each column
+    onnx_models = sorted(
+        [m for m in registry if "onnx" in m["name"]],
+        key=lambda m: (m["family"], 0 if m["precision"] == "FP32" else 1),
+    )
+
+    if onnx_models:
+        best_acc = max(m["accuracy"] for m in onnx_models)
+        best_size = min(m["size_mb"] for m in onnx_models)
+        best_p50 = min(m["latency_ms"]["bs1"]["p50"] for m in onnx_models)
+
+        onnx_table_rows = []
+        onnx_chart_rows = []
+        for m in onnx_models:
+            prec = "8-bit (INT8)" if m["precision"] == "INT8" else "32-bit (FP32)"
+            acc_pct = m["accuracy"] * 100.0
+            size_mb = m["size_mb"]
+            p50_ms = m["latency_ms"]["bs1"]["p50"]
+
+            acc_str = f"{acc_pct:.2f}% (Best)" if m["accuracy"] == best_acc else f"{acc_pct:.2f}%"
+            size_str = f"{size_mb:.1f} MB (Best)" if size_mb == best_size else f"{size_mb:.1f} MB"
+            p50_str = f"{p50_ms:.1f} ms (Best)" if p50_ms == best_p50 else f"{p50_ms:.1f} ms"
+
+            onnx_table_rows.append({
+                "Model": m["family"],
+                "Precision": prec,
+                "Accuracy": acc_str,
+                "Size": size_str,
+                "Time per question": p50_str,
+            })
+            onnx_chart_rows.append({
+                "Family": m["family"],
+                "Precision": prec,
+                "Accuracy (%)": round(acc_pct, 2),
+                "Size (MB)": round(size_mb, 1),
+                "Time per question (ms)": round(p50_ms, 1),
+            })
+
+        st.dataframe(pd.DataFrame(onnx_table_rows), width="stretch", hide_index=True)
+
+        with st.expander("Grouped bar chart", expanded=True):
+            df_onnx = pd.DataFrame(onnx_chart_rows)
+            metric_label = st.radio(
+                "Compare:",
+                ["Size", "Speed", "Accuracy"],
+                horizontal=True,
+                key="cmp_metric_radio",
+            )
+            col_map = {
+                "Size": "Size (MB)",
+                "Speed": "Time per question (ms)",
+                "Accuracy": "Accuracy (%)",
+            }
+            y_col = col_map[metric_label]
+
+            fig = px.bar(
+                df_onnx,
+                x="Family",
+                y=y_col,
+                color="Precision",
+                barmode="group",
+                text_auto=".1f",
+                color_discrete_map={
+                    "32-bit (FP32)": "#64748B",
+                    "8-bit (INT8)": "#2DD4BF",
+                },
+                template="plotly_dark",
+                title=f"ONNX 32-bit (FP32) vs 8-bit (INT8): {y_col}",
+            )
+            fig.update_layout(
+                paper_bgcolor="#0F172A",
+                plot_bgcolor="#1E293B",
+                font=dict(color="#F8FAFC"),
+                legend_title_text="Precision",
+                margin=dict(l=20, r=20, t=50, b=20),
+            )
+            st.plotly_chart(fig, width="stretch")
+
+    all_rows = [
+        {
             "Model": m["display_name"],
-            "Family": m["family"],
-            "Runtime": runtime,
-            "Precision": prec_label,
+            "Precision": "8-bit (INT8)" if m["precision"] == "INT8" else "32-bit (FP32)",
             "Accuracy (%)": round(m["accuracy"] * 100, 2),
             "Size (MB)": round(m["size_mb"], 1),
-            "Speed (p50 ms)": round(m["latency_ms"]["bs1"]["p50"], 1),
+            "Time per question (ms)": round(m["latency_ms"]["bs1"]["p50"], 1),
             "Throughput (smp/s)": round(m["throughput"]["bs1"], 1),
         }
-        rows.append(row)
-        if runtime == "ONNX":
-            onnx_rows.append(row)
-
-    df_onnx = pd.DataFrame(onnx_rows)
-
-    metric_label = st.radio(
-        "Compare:",
-        ["Size", "Speed", "Accuracy"],
-        horizontal=True,
-        key="cmp_metric_radio",
-    )
-    col_map = {
-        "Size": "Size (MB)",
-        "Speed": "Speed (p50 ms)",
-        "Accuracy": "Accuracy (%)",
-    }
-    y_col = col_map[metric_label]
-
-    fig = px.bar(
-        df_onnx,
-        x="Family",
-        y=y_col,
-        color="Precision",
-        barmode="group",
-        text_auto=".1f",
-        color_discrete_map={
-            "32-bit (FP32)": "#64748B",
-            "8-bit (INT8)": "#2DD4BF",
-        },
-        template="plotly_dark",
-        title=f"ONNX 32-bit (FP32) vs 8-bit (INT8): {y_col}",
-    )
-    fig.update_layout(
-        paper_bgcolor="#0F172A",
-        plot_bgcolor="#1E293B",
-        font=dict(color="#F8FAFC"),
-        legend_title_text="Precision",
-        margin=dict(l=20, r=20, t=50, b=20),
-    )
-    st.plotly_chart(fig, width="stretch")
-
-    with st.expander("Full results table", expanded=False):
-        st.dataframe(pd.DataFrame(rows), width="stretch", hide_index=True)
+        for m in registry
+    ]
+    with st.expander("Full results table (all 9 versions)", expanded=False):
+        st.dataframe(pd.DataFrame(all_rows), width="stretch", hide_index=True)
 
     with st.expander("More charts", expanded=False):
         render_charts_tab(registry)

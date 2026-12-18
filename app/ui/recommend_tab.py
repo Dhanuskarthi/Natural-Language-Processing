@@ -111,7 +111,12 @@ def render_recommend_tab(registry: List[Dict[str, Any]]) -> Dict[str, Any]:
                 "Max size (MB)", 50, 450, step=10, key="find_mem_val", disabled=not enable_mem_cap
             )
 
-    active_query = user_query
+    active_query = user_query.strip()
+    if not active_query:
+        st.warning("Please type what you need above, or click one of the 3 example buttons.")
+        st.session_state["active_query"] = ""
+        return {"status": "empty", "top_models": []}
+
     if enable_lat_cap:
         active_query += f", under {override_lat} ms"
     if enable_mem_cap:

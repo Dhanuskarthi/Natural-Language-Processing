@@ -2,6 +2,7 @@
 
 from typing import Dict, Any, List
 import os
+import subprocess
 import sys
 import streamlit as st
 
@@ -78,6 +79,18 @@ st.markdown(
         .card-title { color: #F8FAFC; font-weight: 700; font-size: 1.05rem; margin-bottom: 6px; }
         .card-text { color: #CBD5E1; font-size: 0.92rem; margin-bottom: 6px; }
         .card-reason { color: #E2E8F0; font-size: 0.95rem; margin: 0; line-height: 1.45; }
+        .app-footer {
+            color: #94A3B8;
+            font-size: 0.85rem;
+            text-align: center;
+            margin-top: 1.5rem;
+            padding-top: 0.75rem;
+            border-top: 1px solid #1E293B;
+        }
+        @media (max-width: 640px) {
+            .block-container { padding-left: 0.75rem; padding-right: 0.75rem; padding-top: 1.5rem; }
+            .main-title { font-size: 1.55rem; }
+        }
     </style>
     """,
     unsafe_allow_html=True,
@@ -88,6 +101,20 @@ st.markdown(
 def get_cached_registry() -> List[Dict[str, Any]]:
     """Loads and caches benchmark/results/registry.json."""
     return load_registry("benchmark/results/registry.json")
+
+
+@st.cache_data
+def get_git_commit_short() -> str:
+    """Returns short git commit hash if available."""
+    try:
+        out = subprocess.check_output(
+            ["git", "rev-parse", "--short", "HEAD"],
+            stderr=subprocess.DEVNULL,
+            text=True,
+        )
+        return out.strip()
+    except Exception:
+        return ""
 
 
 @st.cache_resource
@@ -190,6 +217,13 @@ def main() -> None:
             registry=registry,
             infer_fn=run_live_inference,
         )
+
+    commit_hash = get_git_commit_short()
+    commit_part = f" | Build {commit_hash}" if commit_hash else ""
+    st.markdown(
+        f"<div class='app-footer'>CompressRoute | Dhanuskarthi & Kishore | Banking77 demo, not a real bank assistant{commit_part}</div>",
+        unsafe_allow_html=True,
+    )
 
 
 if __name__ == "__main__":
