@@ -1,11 +1,11 @@
-"""Banking77 Intent Chatbot tab with 32-bit vs 8-bit live Compare toggle."""
+"""Banking support chatbot tab: clean chat UI with 32-bit vs 8-bit Compare toggle."""
 
 from typing import Dict, Any, List, Callable, Optional
 import os
 import streamlit as st
 
 from selector.route import select
-from app.banking_intents import generate_chatbot_response, format_intent_name
+from app.banking_intents import generate_chatbot_response
 from app.database import save_feedback
 from app.inference import MODEL_FILE_MAP
 
@@ -13,14 +13,12 @@ from app.inference import MODEL_FILE_MAP
 SAMPLE_QUESTIONS: List[str] = [
     "I lost my card and need to freeze it",
     "My contactless payment is not working",
-    "How long does a bank transfer take?",
     "I forgot my app passcode",
-    "Why was I charged an extra fee?",
 ]
 
 
 def _get_available_chatbot_models(registry: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
-    """Returns ONNX models that are loaded locally (or all ONNX models in demo mode)."""
+    """Returns ONNX models that are loaded locally (or all ONNX models in cloud/demo mode)."""
     onnx_models = [m for m in registry if m["name"] in MODEL_FILE_MAP]
     local_loaded = [
         m for m in onnx_models
@@ -49,12 +47,10 @@ def _find_pair_models(
     """Finds the 32-bit (FP32) and 8-bit (INT8) ONNX pair for the selected model family."""
     name = selected_model["name"]
     prefix = name.replace("_int8", "").replace("_fp32", "")
-    fp32_name = f"{prefix}_fp32"
-    int8_name = f"{prefix}_int8"
     by_name = {m["name"]: m for m in registry}
     return {
-        "fp32": by_name.get(fp32_name),
-        "int8": by_name.get(int8_name),
+        "fp32": by_name.get(f"{prefix}_fp32"),
+        "int8": by_name.get(f"{prefix}_int8"),
     }
 
 
@@ -62,9 +58,9 @@ def render_chatbot_tab(
     registry: List[Dict[str, Any]],
     infer_fn: Callable[[Dict[str, Any], str], Dict[str, Any]],
 ) -> None:
-    """Renders the Banking77 Support Chatbot tab."""
-    st.subheader("Banking77 Support Chatbot")
-    st.caption("Disclaimer: This is a demo classifier for 77 banking intents, not a real bank assistant.")
+    """Renders the simplified Banking support chatbot tab."""
+    st.subheader("Banking support chatbot")
+    st.write("A demo that understands 77 banking questions. It is not a real bank assistant.")
 
     available_models = _get_available_chatbot_models(registry)
     if not available_models:
@@ -80,47 +76,33 @@ def render_chatbot_tab(
         0,
     )
 
-    c_sel, c_cmp, c_clr = st.columns([3, 2, 1])
+    # One row: model picker + Compare toggle
+    c_sel, c_cmp = st.columns([3, 2])
     with c_sel:
         selected_display = st.selectbox(
-            "Chatbot Model",
+            "Model",
             display_names,
             index=default_idx,
             key="chatbot_model_select",
         )
     with c_cmp:
+        st.write("")
         compare_mode = st.toggle(
             "Compare 32-bit vs 8-bit",
             value=False,
             key="chatbot_compare_toggle",
         )
-    with c_clr:
-        st.write("")
-        if st.button("Clear chat", use_container_width=True):
-            st.session_state["chat_history"] = []
-            st.session_state["last_compare"] = None
-            st.rerun()
 
     if "chat_history" not in st.session_state:
-        st.session_state["chat_history"] = [
-            {
-                "role": "assistant",
-                "content": "Hello! Ask me a banking question about cards, transfers, PINs, fees, or verification.",
-                "caption": None,
-                "top3": [],
-                "query": None,
-                "model_name": None,
-            }
-        ]
+        st.session_state["chat_history"] = []
     if "last_compare" not in st.session_state:
         st.session_state["last_compare"] = None
 
-    # 5 sample question buttons
-    st.write("Sample questions:")
-    btn_cols = st.columns(5)
+    # 3 sample question buttons placed above the chat box
+    btn_cols = st.columns(3)
     clicked_sample = None
     for idx, q in enumerate(SAMPLE_QUESTIONS):
-        if btn_cols[idx].button(q, key=f"chat_sample_{idx}", use_container_width=True):
+        if btn_cols[idx].button(q, key=f"chat_sample_{idx}", width="stretch"):
             clicked_sample = q
 
     typed_prompt = st.chat_input("Ask a banking question...")
@@ -145,7 +127,6 @@ def render_chatbot_tab(
         if res.get("is_live"):
             conf = res["confidence"]
             lat = res["latency_ms"]
-            intent_lbl = res["intent_label"]
             readable = res["readable_name"]
 
             if conf < 0.5:
@@ -155,19 +136,12 @@ def render_chatbot_tab(
                 reply_text = res["reply"]
                 top3 = []
 
-            caption = (
-                f"Model: {selected_display} | Intent: {readable} ({intent_lbl}) | "
-                f"Confidence: {conf * 100:.1f}% | Latency: {lat:.2f} ms"
-            )
+            caption = f"{readable} | {conf * 100:.0f}% sure | {lat:.1f} ms | {selected_display}"
         else:
             readable = res.get("readable_name", "Unknown")
-            intent_lbl = res.get("intent_label", "")
-            bench_lat = res.get("latency_ms")
-            lat_note = f" | Benchmark p50: {bench_lat:.2f} ms" if bench_lat is not None else ""
-            err_note = f" | Reason: {res['error']}" if res.get("error") else ""
             reply_text = res["reply"]
             top3 = []
-            caption = f"Mode: {res.get('mode', 'demo mode (no model loaded)')} | Keyword match: {readable} ({intent_lbl}){lat_note}{err_note}"
+            caption = f"Demo mode (no model loaded) | {readable}"
 
         st.session_state["chat_history"].append(
             {
@@ -194,14 +168,20 @@ def render_chatbot_tab(
         else:
             st.session_state["last_compare"] = None
 
-    # Render chat messages
-    for msg_idx, msg in enumerate(st.session_state["chat_history"]):
+    # Find index of latest assistant reply so thumbs up/down appear only on it
+    history = st.session_state["chat_history"]
+    last_bot_idx = max(
+        (i for i, m in enumerate(history) if m["role"] == "assistant"),
+        default=-1,
+    )
+
+    for msg_idx, msg in enumerate(history):
         with st.chat_message(msg["role"]):
             st.write(msg["content"])
             if msg.get("caption"):
                 st.caption(msg["caption"])
 
-            # Top-3 disambiguation buttons when confidence < 0.5
+            # Top-3 disambiguation buttons when confidence < 50%
             if msg.get("top3"):
                 t_cols = st.columns(len(msg["top3"]))
                 for c_idx, opt in enumerate(msg["top3"]):
@@ -212,7 +192,7 @@ def render_chatbot_tab(
                             {
                                 "role": "assistant",
                                 "content": chosen_reply,
-                                "caption": f"Selected intent: {opt['readable_name']} ({opt['intent_label']})",
+                                "caption": f"{opt['readable_name']} | Selected by user",
                                 "top3": [],
                                 "query": msg.get("query"),
                                 "model_name": msg.get("model_name"),
@@ -220,33 +200,32 @@ def render_chatbot_tab(
                         )
                         st.rerun()
 
-            # Thumbs up / down feedback for assistant replies (excluding greeting)
-            if msg["role"] == "assistant" and msg.get("query"):
+            # Thumbs up/down only on the latest bot reply
+            if msg_idx == last_bot_idx and msg.get("query"):
                 fb1, fb2, _ = st.columns([1, 1, 6])
-                if fb1.button("👍", key=f"up_{msg_idx}", help="Good reply"):
+                if fb1.button("Thumbs up", key=f"up_{msg_idx}"):
                     save_feedback(
                         msg["query"],
                         msg.get("model_name") or selected_display,
                         1,
                         "Chatbot thumbs up",
                     )
-                    st.toast("Feedback saved (Thumbs Up)")
-                if fb2.button("👎", key=f"down_{msg_idx}", help="Poor reply"):
+                    st.toast("Saved thumbs up")
+                if fb2.button("Thumbs down", key=f"down_{msg_idx}"):
                     save_feedback(
                         msg["query"],
                         msg.get("model_name") or selected_display,
                         -1,
                         "Chatbot thumbs down",
                     )
-                    st.toast("Feedback saved (Thumbs Down)")
+                    st.toast("Saved thumbs down")
 
-    # Side-by-side 32-bit vs 8-bit live comparison panel (Review 1 demo)
+    # Side-by-side 32-bit vs 8-bit comparison panel
     cmp_data = st.session_state.get("last_compare")
     if compare_mode and cmp_data:
         st.markdown("---")
-        st.markdown(f"#### Live 32-bit vs 8-bit Comparison: *\"{cmp_data['query']}\"*")
+        st.markdown("#### 32-bit vs 8-bit on your last question")
         col_fp32, col_int8 = st.columns(2)
-
         for col, key_name, title_key in [
             (col_fp32, "fp32", "fp32_model"),
             (col_int8, "int8", "int8_model"),
@@ -255,11 +234,17 @@ def render_chatbot_tab(
             with col:
                 st.markdown(f"**{cmp_data[title_key]}**")
                 if r is None:
-                    st.info("Variant not available.")
+                    st.info("Not available.")
                 elif r.get("is_live"):
                     st.success(
-                        f"Intent: **{r['readable_name']}** | Confidence: **{r['confidence']*100:.1f}%** | Latency: **{r['latency_ms']:.2f} ms**"
+                        f"Intent: **{r['readable_name']}** | Confidence: **{r['confidence']*100:.0f}%** | Latency: **{r['latency_ms']:.1f} ms**"
                     )
                 else:
-                    lat_txt = f" | Benchmark p50: {r['latency_ms']:.2f} ms" if r.get("latency_ms") is not None else ""
-                    st.warning(f"{r.get('mode', 'demo mode (no model loaded)')} | Keyword: {r['readable_name']}{lat_txt}")
+                    st.warning(f"Demo mode (no model loaded) | {r['readable_name']}")
+
+    # Clear chat at the bottom, shown only when there are messages
+    if history:
+        if st.button("Clear chat", key="clear_chat_bottom"):
+            st.session_state["chat_history"] = []
+            st.session_state["last_compare"] = None
+            st.rerun()
