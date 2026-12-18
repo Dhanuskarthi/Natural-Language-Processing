@@ -8,7 +8,9 @@ from typing import Dict, Any, List, Optional, Tuple
 import hashlib
 import json
 import os
+import re
 import time
+import unicodedata
 import numpy as np
 import onnxruntime as ort
 
@@ -139,16 +141,79 @@ def load_ort_session(onnx_path: str, num_threads: int = 4) -> ort.InferenceSessi
     return ort.InferenceSession(onnx_path, opts, providers=["CPUExecutionProvider"])
 
 
-def load_fast_tokenizer(tok_path: str):
-    """Loads a fast Hugging Face `tokenizers.Tokenizer` from tokenizer.json without transformers/torch."""
-    from tokenizers import Tokenizer
+class SimpleWordPieceTokenizer:
+    """Pure-Python BERT WordPiece tokenizer reading `tokenizer.json` directly.
 
-    tok = Tokenizer.from_file(tok_path)
-    if hasattr(tok, "enable_truncation"):
-        tok.enable_truncation(max_length=64)
-    if hasattr(tok, "enable_padding"):
-        tok.enable_padding(pad_id=0, pad_token="[PAD]")
-    return tok
+    Used automatically when `tokenizers` lacks `.encode()` (e.g., Python 3.14 builds).
+    """
+
+    def __init__(self, tok_json_path: str, max_length: int = 64):
+        with open(tok_json_path, "r", encoding="utf-8") as f:
+            data = json.load(f)
+        self.vocab: Dict[str, int] = data["model"]["vocab"]
+        self.unk_id = self.vocab.get("[UNK]", 100)
+        self.cls_id = self.vocab.get("[CLS]", 101)
+        self.sep_id = self.vocab.get("[SEP]", 102)
+        self.max_length = max_length
+
+    @staticmethod
+    def _clean(text: str) -> str:
+        text = text.lower()
+        text = unicodedata.normalize("NFD", text)
+        return "".join(ch for ch in text if unicodedata.category(ch) != "Mn")
+
+    def _wordpiece(self, word: str) -> List[int]:
+        if word in self.vocab:
+            return [self.vocab[word]]
+        tokens: List[int] = []
+        start = 0
+        while start < len(word):
+            end = len(word)
+            cur = None
+            while start < end:
+                sub = word[start:end] if start == 0 else "##" + word[start:end]
+                if sub in self.vocab:
+                    cur = self.vocab[sub]
+                    break
+                end -= 1
+            if cur is None:
+                return [self.unk_id]
+            tokens.append(cur)
+            start = end
+        return tokens
+
+    def encode(self, text: str):
+        ids = [self.cls_id]
+        for w in re.findall(r"\w+|[^\w\s]", self._clean(text), re.UNICODE):
+            ids.extend(self._wordpiece(w))
+        if len(ids) > self.max_length - 1:
+            ids = ids[: self.max_length - 1]
+        ids.append(self.sep_id)
+
+        class _Enc:
+            pass
+
+        enc = _Enc()
+        enc.ids = ids
+        enc.attention_mask = [1] * len(ids)
+        return enc
+
+
+def load_fast_tokenizer(tok_path: str):
+    """Loads `tokenizers.Tokenizer` if functional, falling back to `SimpleWordPieceTokenizer`."""
+    try:
+        from tokenizers import Tokenizer
+
+        tok = Tokenizer.from_file(tok_path)
+        if hasattr(tok, "encode"):
+            if hasattr(tok, "enable_truncation"):
+                tok.enable_truncation(max_length=64)
+            if hasattr(tok, "enable_padding"):
+                tok.enable_padding(pad_id=0, pad_token="[PAD]")
+            return tok
+    except Exception:
+        pass
+    return SimpleWordPieceTokenizer(tok_path, max_length=64)
 
 
 def predict_with_session(
