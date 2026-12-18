@@ -175,11 +175,7 @@ def main() -> None:
         render_chatbot_tab(registry, run_live_inference)
 
     with tab_find:
-        rec_results = render_recommend_tab(
-            st.session_state["active_query"],
-            st.session_state.get("preset_select", "balanced"),
-            registry,
-        )
+        rec_results = render_recommend_tab(registry)
         if rec_results.get("status") == "success" and rec_results.get("top_models"):
             st.session_state["last_recommended_model"] = rec_results["top_models"][0]["display_name"]
 
