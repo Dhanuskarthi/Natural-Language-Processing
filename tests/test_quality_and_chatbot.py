@@ -6,7 +6,7 @@ import py_compile
 import numpy as np
 
 from app.banking_intents import BANKING77_LABELS, INTENT_RESPONSE_MAP, generate_chatbot_response
-from app.inference import predict_with_session
+from app.inference import predict_with_session, load_manifest, verify_sha256
 from selector.constraint_parser import parse_constraints
 
 
@@ -124,3 +124,18 @@ def test_app_modules_import_and_compile():
     import app.ui.chatbot_tab  # noqa: F401
     import app.ui.charts_tab  # noqa: F401
     import app.ui.about_tab  # noqa: F401
+
+
+def test_model_manifest_and_sha256(tmp_path):
+    """Verifies app/model_manifest.json structure and SHA-256 verification helper."""
+    manifest = load_manifest()
+    assert manifest.get("repo_id") == "Dhanuskarthi/compressroute-models"
+    assert "student_distilled_int8.onnx" in manifest.get("files", {})
+    assert len(manifest["files"]["student_distilled_int8.onnx"]["sha256"]) == 64
+
+    sample_file = tmp_path / "sample.bin"
+    sample_file.write_bytes(b"compressroute")
+    import hashlib
+    expected = hashlib.sha256(b"compressroute").hexdigest()
+    assert verify_sha256(str(sample_file), expected) is True
+    assert verify_sha256(str(sample_file), "0" * 64) is False

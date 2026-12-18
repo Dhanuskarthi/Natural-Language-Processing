@@ -39,4 +39,4 @@ Neural networks store millions of weights (numbers). By default, PyTorch stores 
 ## 4. Next Steps
 
 1. Run the fair 6-epoch Student re-run in `notebooks/colab_training.ipynb` and repeat the CPU benchmark 3 times for latency mean/std.
-2. Upload the 8-bit INT8 ONNX models + `tokenizer.json` to Hugging Face Hub (`HF_REPO_ID`) so the deployed Streamlit Cloud app runs live inference without hitting GitHub's 100 MB file limit.
+2. Live cloud inference is active via Hugging Face Hub ([`Dhanuskarthi/compressroute-models`](https://huggingface.co/Dhanuskarthi/compressroute-models)) with SHA-256 manifest verification in `app/model_manifest.json`.

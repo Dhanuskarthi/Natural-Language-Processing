@@ -5,6 +5,8 @@ so Streamlit Community Cloud builds stay small and fast.
 """
 
 from typing import Dict, Any, List, Optional, Tuple
+import hashlib
+import json
 import os
 import time
 import numpy as np
@@ -58,6 +60,26 @@ MODEL_FILE_MAP: Dict[str, Dict[str, str]] = {
 }
 
 
+MANIFEST_PATH = os.path.join(os.path.dirname(__file__), "model_manifest.json")
+
+
+def load_manifest(manifest_path: str = MANIFEST_PATH) -> Dict[str, Any]:
+    """Loads the SHA-256 model manifest if present."""
+    if not os.path.exists(manifest_path):
+        return {"files": {}}
+    with open(manifest_path, "r", encoding="utf-8") as f:
+        return json.load(f)
+
+
+def verify_sha256(file_path: str, expected_sha256: str) -> bool:
+    """Verifies a file's SHA-256 checksum against the expected hex digest."""
+    h = hashlib.sha256()
+    with open(file_path, "rb") as f:
+        for chunk in iter(lambda: f.read(1024 * 1024), b""):
+            h.update(chunk)
+    return h.hexdigest().lower() == expected_sha256.lower()
+
+
 def resolve_model_paths(
     model_name: str,
     models_dir: str = "models",
@@ -97,6 +119,14 @@ def resolve_model_paths(
             filename=spec["hf_tok"],
             token=token,
         )
+
+        # Verify SHA-256 against app/model_manifest.json when checksums are listed
+        manifest_files = load_manifest().get("files", {})
+        for hf_key, local_file in [(spec["hf_onnx"], onnx_path), (spec["hf_tok"], tok_path)]:
+            expected = manifest_files.get(hf_key, {}).get("sha256")
+            if expected and not verify_sha256(local_file, expected):
+                return None, None, f"SHA-256 checksum mismatch for {hf_key}."
+
         return onnx_path, tok_path, None
     except Exception as exc:
         return None, None, f"Hugging Face Hub download failed: {exc}"

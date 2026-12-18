@@ -1,0 +1,29 @@
+{
+  "repo_id": "Dhanuskarthi/compressroute-models",
+  "files": {
+    "student_distilled_int8.onnx": {
+      "sha256": "9efeb97ccd63b625f2fb583ac58ab79ed91cf344c425713266bfe4133b04ed4c",
+      "size_bytes": 124536131
+    },
+    "baseline_distilbert_int8.onnx": {
+      "sha256": "96fbe542f0c85a2de2d51a4ead71a3f2e3b52904fd8e6c8d72c3ddebc8ba4894",
+      "size_bytes": 138784802
+    },
+    "teacher_bert_int8.onnx": {
+      "sha256": "7fa51aead06482d4dda756ff6ce136c8feef74f27448982c01280aee932c9ad7",
+      "size_bytes": 181571711
+    },
+    "student_distilled/tokenizer.json": {
+      "sha256": "5f218e0ea9eaa9f154815cc067351fb941bea26da81bfd12af3ded3cc66fa3ff",
+      "size_bytes": 711648
+    },
+    "baseline_distilbert/tokenizer.json": {
+      "sha256": "2fc687b11de0bc1b3d8348f92e3b49ef1089a621506c7661fbf3248fcd54947e",
+      "size_bytes": 711649
+    },
+    "teacher_bert/tokenizer.json": {
+      "sha256": "2fc687b11de0bc1b3d8348f92e3b49ef1089a621506c7661fbf3248fcd54947e",
+      "size_bytes": 711649
+    }
+  }
+}

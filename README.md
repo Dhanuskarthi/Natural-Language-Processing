@@ -46,8 +46,8 @@ pip install -r requirements.txt
 python -m streamlit run streamlit_app.py
 ```
 
-### Optional: Load ONNX Models from Hugging Face Hub on Cloud
-Set `HF_REPO_ID` (and optional `HF_TOKEN` for private repos) as environment variables or Streamlit secrets. If not set, the Chatbot falls back cleanly to keyword matching in `demo mode (no model loaded)`.
+### Live Cloud Models (Hugging Face Hub)
+The 8-bit (INT8) ONNX models and `tokenizer.json` files are hosted publicly at [`Dhanuskarthi/compressroute-models`](https://huggingface.co/Dhanuskarthi/compressroute-models) and verified against [`app/model_manifest.json`](app/model_manifest.json) (SHA-256). On Streamlit Cloud, `HF_REPO_ID = "Dhanuskarthi/compressroute-models"` is configured in Secrets; if download fails or `HF_REPO_ID` is unset, the Chatbot falls back cleanly to keyword matching in `demo mode (no model loaded)`.
 
 ### App Tabs
 - **Recommend**: Enter your constraints, view parsed chips, Top-3 cards, or closest fallback if no model fits.
