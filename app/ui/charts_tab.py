@@ -104,7 +104,7 @@ def render_charts_tab(registry: List[Dict[str, Any]]) -> None:
         legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1),
     )
 
-    st.plotly_chart(fig, use_container_width=True)
+    st.plotly_chart(fig, width="stretch")
     st.caption(
         "Scatter plot of Banking77 accuracy (%) vs p95 CPU latency (ms). Bubble size reflects disk size in MB, and teal points highlight Pareto-optimal models."
     )

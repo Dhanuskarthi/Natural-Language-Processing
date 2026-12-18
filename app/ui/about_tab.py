@@ -54,6 +54,6 @@ def render_about_tab(active_query: str, recommended_model: str) -> None:
         m1.metric("Total Feedback", len(records))
         m2.metric("Thumbs Up", pos)
         m3.metric("Thumbs Down", neg)
-        st.dataframe(pd.DataFrame(records), use_container_width=True, hide_index=True)
+        st.dataframe(pd.DataFrame(records), width="stretch", hide_index=True)
     else:
         st.info("No feedback saved yet.")
