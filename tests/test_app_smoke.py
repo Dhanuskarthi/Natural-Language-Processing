@@ -16,17 +16,29 @@ def test_streamlit_app_smoke():
     assert [t.label for t in at.tabs] == ["Chatbot", "Find a model", "32-bit vs 8-bit"]
     assert len(at.sidebar) == 0
 
-    # Flip Compare 32-bit vs 8-bit toggle
+    # 1. Send small talk
+    at.chat_input[0].set_value("hi").run()
+    assert not at.exception
+
+    # 2. Flip Compare 32-bit vs 8-bit toggle
     cmp_toggle = at.toggle(key="chatbot_compare_toggle")
     cmp_toggle.set_value(True).run()
     assert not at.exception
 
-    # Send one chatbot message
+    # 3. Send normal banking question
     at.chat_input[0].set_value("I lost my card and need to freeze it").run()
     assert not at.exception
-    assert len(at.chat_message) >= 2
+    assert len(at.chat_message) >= 4
 
-    # Click each example button on the Find a model tab
+    # 4. Send out-of-scope message
+    at.chat_input[0].set_value("what is the weather on mars").run()
+    assert not at.exception
+
+    # 5. Click each example button on Find a model tab
     for btn_key in ["ex_fast_cpu", "ex_small_phone", "ex_most_accurate"]:
         at.button(key=btn_key).click().run()
         assert not at.exception
+
+    # 6. Exercise 32-bit vs 8-bit metric radio
+    at.radio(key="cmp_metric_radio").set_value("Speed").run()
+    assert not at.exception

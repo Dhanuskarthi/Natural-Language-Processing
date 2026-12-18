@@ -5,8 +5,19 @@ import os
 import py_compile
 import numpy as np
 
-from app.banking_intents import BANKING77_LABELS, INTENT_RESPONSE_MAP, generate_chatbot_response
-from app.inference import predict_with_session, load_manifest, verify_sha256
+from app.banking_intents import (
+    BANKING77_LABELS,
+    INTENT_RESPONSE_MAP,
+    generate_chatbot_response,
+    handle_small_talk,
+)
+from app.inference import (
+    predict_with_session,
+    load_manifest,
+    verify_sha256,
+    LOW_CONFIDENCE_THRESHOLD,
+    OUT_OF_SCOPE_THRESHOLD,
+)
 from selector.constraint_parser import parse_constraints
 
 
@@ -82,11 +93,27 @@ def test_chatbot_10_sample_questions():
 
 
 def test_all_77_intents_have_responses():
-    """Verifies every Banking77 intent has a safe response."""
+    """Verifies every Banking77 intent has a specific, safe response."""
     assert len(BANKING77_LABELS) == 77
     for lbl in BANKING77_LABELS:
         assert lbl in INTENT_RESPONSE_MAP
-        assert len(generate_chatbot_response(lbl)) > 10
+        assert len(generate_chatbot_response(lbl)) > 15
+    assert "transfer" in INTENT_RESPONSE_MAP["transfer_timing"].lower()
+    assert "balance" in INTENT_RESPONSE_MAP["balance_not_updated_after_bank_transfer"].lower()
+
+
+def test_small_talk_and_confidence_thresholds():
+    """Verifies small-talk handler and named confidence threshold constants."""
+    assert handle_small_talk("hi") is not None
+    assert handle_small_talk("Hello!") is not None
+    assert handle_small_talk("thanks") is not None
+    assert handle_small_talk("bye") is not None
+    assert handle_small_talk("who are you?") is not None
+    assert handle_small_talk("what can you do") is not None
+    assert handle_small_talk("my card was declined") is None
+
+    assert LOW_CONFIDENCE_THRESHOLD == 0.50
+    assert OUT_OF_SCOPE_THRESHOLD == 0.20
 
 
 def test_constraint_parser_cases():

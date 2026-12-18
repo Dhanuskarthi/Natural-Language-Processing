@@ -4,7 +4,8 @@ import os
 import json
 import pytest
 import pandas as pd
-import torch
+torch = pytest.importorskip("torch")
+pytest.importorskip("transformers")
 import torch.nn as nn
 from transformers import AutoModelForSequenceClassification
 

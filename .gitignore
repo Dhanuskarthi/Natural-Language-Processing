@@ -37,6 +37,11 @@ data/banking77_cache/
 Thumbs.db
 results/temp/
 
+# Secrets & local env
+.env
+.env.*
+.streamlit/secrets.toml
+
 # Keep empty directories with .gitkeep
 !.gitkeep
 !benchmark/results/.gitkeep

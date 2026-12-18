@@ -3,7 +3,8 @@
 import os
 import json
 import pytest
-import torch
+torch = pytest.importorskip("torch")
+pytest.importorskip("transformers")
 from datasets import DatasetDict
 from transformers import AutoModelForSequenceClassification
 
