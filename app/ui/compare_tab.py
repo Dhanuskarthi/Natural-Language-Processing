@@ -87,6 +87,51 @@ def render_compare_tab(registry: List[Dict[str, Any]]) -> None:
 
         st.dataframe(pd.DataFrame(onnx_table_rows), width="stretch", hide_index=True)
 
+        # Interactive Number Size demo
+        families = sorted({m["family"] for m in onnx_models})
+        st.markdown("#### Interactive number size demo")
+        d1, d2 = st.columns([2, 2])
+        with d1:
+            demo_family = st.selectbox("Model family", families, key="cmp_demo_family")
+        with d2:
+            demo_precision = st.select_slider(
+                "Number size",
+                options=["32-bit (FP32)", "8-bit (INT8)"],
+                value="8-bit (INT8)",
+                key="cmp_number_size_slider",
+            )
+
+        fam_fp32 = next((m for m in onnx_models if m["family"] == demo_family and m["precision"] == "FP32"), None)
+        fam_int8 = next((m for m in onnx_models if m["family"] == demo_family and m["precision"] == "INT8"), None)
+        active_m = fam_int8 if demo_precision == "8-bit (INT8)" else fam_fp32
+        if fam_fp32 and fam_int8 and active_m:
+            max_size = max(fam_fp32["size_mb"], fam_int8["size_mb"], 1.0)
+            max_lat = max(fam_fp32["latency_ms"]["bs1"]["p50"], fam_int8["latency_ms"]["bs1"]["p50"], 1.0)
+            cur_size = active_m["size_mb"]
+            cur_lat = active_m["latency_ms"]["bs1"]["p50"]
+            cur_acc = active_m["accuracy"] * 100.0
+            size_pct = (cur_size / max_size) * 100.0
+            lat_pct = (cur_lat / max_lat) * 100.0
+            bar_cls = "cmp-bar-int8" if demo_precision == "8-bit (INT8)" else "cmp-bar-fp32"
+
+            st.markdown(
+                f"""
+                <div class="card-secondary">
+                    <div class="card-title">{active_m['display_name']} — {demo_precision}</div>
+                    <p class="card-text">
+                        Accuracy: <strong>{cur_acc:.2f}%</strong> |
+                        Size: <strong>{cur_size:.1f} MB</strong> |
+                        Time per question: <strong>{cur_lat:.1f} ms</strong>
+                    </p>
+                    <div class="cmp-bar-label"><span>Disk size vs 32-bit</span><span>{cur_size:.1f} MB ({size_pct:.0f}%)</span></div>
+                    <div class="cmp-bar-track"><div class="{bar_cls}" style="--target-width: {size_pct:.1f}%;"></div></div>
+                    <div class="cmp-bar-label"><span>Time per question vs 32-bit</span><span>{cur_lat:.1f} ms ({lat_pct:.0f}%)</span></div>
+                    <div class="cmp-bar-track"><div class="{bar_cls}" style="--target-width: {lat_pct:.1f}%;"></div></div>
+                </div>
+                """,
+                unsafe_allow_html=True,
+            )
+
         with st.expander("Grouped bar chart", expanded=True):
             df_onnx = pd.DataFrame(onnx_chart_rows)
             metric_label = st.radio(

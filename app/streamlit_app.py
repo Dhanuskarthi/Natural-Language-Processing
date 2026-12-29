@@ -136,6 +136,16 @@ def main() -> None:
         unsafe_allow_html=True,
     )
 
+    with st.expander("How to use this demo", expanded=False):
+        st.markdown(
+            """
+            1. **Try the Chatbot**: Pick a sample question or type any banking question to see the predicted intent, confidence bar, and speed.
+            2. **Compare 32-bit vs 8-bit live**: Turn on **Compare 32-bit vs 8-bit** to run your question through both sizes side by side.
+            3. **Find a model**: Switch to **Find a model**, describe your hardware and speed/size limits, and inspect the best match.
+            4. **Explore benchmarks**: Open **32-bit vs 8-bit** to slide between 32-bit and 8-bit and view the full benchmark charts.
+            """
+        )
+
     # 3 Clean Tabs (Chatbot default)
     tab_chat, tab_find, tab_cmp = st.tabs([
         "Chatbot",

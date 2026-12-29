@@ -319,15 +319,33 @@ def render_chatbot_tab(
                         )
                         st.rerun()
 
-            # Small "Other possible meanings" expander under model answers
+            # Quick-reply chips for top-3 alternative intents after each answer
             if msg.get("all_top3"):
-                with st.expander("Other possible meanings", expanded=False):
-                    for opt in msg["all_top3"]:
-                        st.write(f"- {opt['readable_name']}: {opt['confidence'] * 100:.1f}%")
+                with st.expander("Other possible meanings (click to switch)", expanded=False):
+                    chip_cols = st.columns(len(msg["all_top3"]))
+                    for c_idx, opt in enumerate(msg["all_top3"]):
+                        chip_label = f"{opt['readable_name']} ({opt['confidence'] * 100:.0f}%)"
+                        if chip_cols[c_idx].button(chip_label, key=f"alt_chip_{msg_idx}_{c_idx}", width="stretch"):
+                            chosen_reply = generate_chatbot_response(opt["intent_label"])
+                            st.session_state["chat_history"].append(
+                                {
+                                    "role": "assistant",
+                                    "content": chosen_reply,
+                                    "caption": f"{opt['readable_name']} | Selected from alternatives",
+                                    "confidence_pct": round(opt["confidence"] * 100.0, 1),
+                                    "disambig_options": [],
+                                    "show_samples": False,
+                                    "all_top3": [],
+                                    "query": msg.get("query"),
+                                    "model_name": msg.get("model_name"),
+                                    "is_small_talk": False,
+                                }
+                            )
+                            st.rerun()
 
-            # Helpful / Not helpful only on the latest bot reply
+            # Helpful / Not helpful + Copy answer on the latest bot reply
             if msg_idx == last_bot_idx and msg.get("query"):
-                fb1, fb2, _ = st.columns([1.4, 1.6, 5])
+                fb1, fb2, fb3, _ = st.columns([1.3, 1.5, 1.5, 3.7])
                 if fb1.button("Helpful", key=f"up_{msg_idx}", width="stretch"):
                     save_feedback(
                         msg["query"],
@@ -344,6 +362,10 @@ def render_chatbot_tab(
                         "Chatbot not helpful",
                     )
                     st.toast("Saved not helpful feedback")
+                if fb3.button("Copy answer", key=f"copy_{msg_idx}", width="stretch"):
+                    st.session_state[f"show_copy_{msg_idx}"] = not st.session_state.get(f"show_copy_{msg_idx}", False)
+                if st.session_state.get(f"show_copy_{msg_idx}"):
+                    st.code(msg["content"], language=None)
 
     # Side-by-side 32-bit vs 8-bit comparison panel
     cmp_data = st.session_state.get("last_compare")
