@@ -235,10 +235,10 @@ KEYWORD_INTENT_RULES: List[Tuple[List[str], str]] = [
 ]
 
 
-def keyword_match_intent(text: str) -> str:
-    """Simple keyword fallback matcher used only in demo mode when no ONNX model is available."""
+def keyword_match_intent(text: str) -> Optional[str]:
+    """Keyword fallback matcher for demo mode; returns None if no banking keyword matches."""
     lowered = text.lower()
     for keywords, intent in KEYWORD_INTENT_RULES:
         if any(kw in lowered for kw in keywords):
             return intent
-    return "card_not_working"
+    return None

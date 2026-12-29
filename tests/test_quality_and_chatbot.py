@@ -10,6 +10,7 @@ from app.banking_intents import (
     INTENT_RESPONSE_MAP,
     generate_chatbot_response,
     handle_small_talk,
+    keyword_match_intent,
 )
 from app.inference import (
     predict_with_session,
@@ -114,6 +115,14 @@ def test_small_talk_and_confidence_thresholds():
 
     assert LOW_CONFIDENCE_THRESHOLD == 0.50
     assert OUT_OF_SCOPE_THRESHOLD == 0.20
+
+
+def test_keyword_match_intent_fallback():
+    """Verifies keyword_match_intent returns None for non-banking queries and matches banking ones."""
+    assert keyword_match_intent("tell me a joke") is None
+    assert keyword_match_intent("what is the weather in paris") is None
+    assert keyword_match_intent("how long does a bank transfer take") == "transfer_timing"
+    assert keyword_match_intent("I lost my card") == "lost_or_stolen_card"
 
 
 def test_constraint_parser_cases():

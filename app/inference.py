@@ -279,6 +279,19 @@ def demo_fallback_prediction(
     """Honest fallback using keyword matching when no ONNX model is loaded. Never fakes confidence."""
     matched_label = keyword_match_intent(text)
     p50_lat = model_entry.get("latency_ms", {}).get("bs1", {}).get("p50", None)
+    if matched_label is None:
+        return {
+            "is_live": False,
+            "mode": "demo mode (no model loaded)",
+            "intent_id": None,
+            "intent_label": None,
+            "readable_name": None,
+            "confidence": None,
+            "latency_ms": p50_lat,
+            "top3": [],
+            "reply": "I can only help with banking questions.",
+            "error": reason,
+        }
     return {
         "is_live": False,
         "mode": "demo mode (no model loaded)",

@@ -42,3 +42,25 @@ def test_streamlit_app_smoke():
     # 6. Exercise 32-bit vs 8-bit metric radio
     at.radio(key="cmp_metric_radio").set_value("Speed").run()
     assert not at.exception
+
+
+def test_chatbot_demo_mode_out_of_scope(monkeypatch):
+    """Verifies chatbot shows out-of-scope reply and No match caption in demo mode."""
+    import app.inference as inf
+
+    monkeypatch.setattr(
+        inf,
+        "resolve_model_paths",
+        lambda *args, **kwargs: (None, None, "Simulated missing model"),
+    )
+
+    app_path = Path(__file__).resolve().parent.parent / "app" / "streamlit_app.py"
+    at = AppTest.from_file(str(app_path), default_timeout=30)
+    at.run()
+    assert not at.exception
+
+    at.chat_input[0].set_value("what is the weather in paris").run()
+    assert not at.exception
+    bot_msgs = [m for m in at.chat_message if m.name == "assistant"]
+    assert any("I can only help with banking questions." in str(m.markdown[0].value) for m in bot_msgs if m.markdown)
+    assert any("Demo mode (no model loaded) | No match" in str(c.value) for m in bot_msgs for c in m.caption)

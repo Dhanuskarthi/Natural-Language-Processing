@@ -169,11 +169,17 @@ def render_chatbot_tab(
 
                 caption = f"{readable} | {conf * 100:.0f}% sure | {lat:.1f} ms | {selected_display}"
             else:
-                readable = res.get("readable_name", "Unknown")
-                reply_text = res["reply"]
-                disambig_opts = []
-                show_samples = False
-                caption = f"Demo mode (no model loaded) | {readable}"
+                if res.get("intent_label") is None:
+                    reply_text = "I can only help with banking questions."
+                    disambig_opts = []
+                    show_samples = True
+                    caption = "Demo mode (no model loaded) | No match"
+                else:
+                    readable = res.get("readable_name", "Unknown")
+                    reply_text = res["reply"]
+                    disambig_opts = []
+                    show_samples = False
+                    caption = f"Demo mode (no model loaded) | {readable}"
 
             st.session_state["chat_history"].append(
                 {
