@@ -39,9 +39,21 @@ def test_streamlit_app_smoke():
         at.button(key=btn_key).click().run()
         assert not at.exception
 
-    # 6. Exercise 32-bit vs 8-bit metric radio
+    # 6. Exercise 32-bit vs 8-bit metric radio & interactive number size slider
     at.radio(key="cmp_metric_radio").set_value("Speed").run()
     assert not at.exception
+    at.select_slider(key="cmp_number_size_slider").set_value("32-bit (FP32)").run()
+    assert not at.exception
+
+
+def test_site_registry_matches_benchmark():
+    """Verifies site/data/registry.json matches benchmark/results/registry.json exactly."""
+    import json
+
+    root = Path(__file__).resolve().parent.parent
+    bench_data = json.loads((root / "benchmark" / "results" / "registry.json").read_text(encoding="utf-8"))
+    site_data = json.loads((root / "site" / "data" / "registry.json").read_text(encoding="utf-8"))
+    assert site_data == bench_data
 
 
 def test_chatbot_demo_mode_out_of_scope(monkeypatch):

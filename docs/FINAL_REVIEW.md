@@ -2,6 +2,7 @@
 
 **Team:** Dhanuskarthi & Kishore  
 **Live App:** [compressroute.streamlit.app](https://compressroute.streamlit.app/)  
+**Landing Page (GitHub Pages):** [dhanuskarthi.github.io/Natural-Language-Processing](https://dhanuskarthi.github.io/Natural-Language-Processing/)  
 **Models:** [Dhanuskarthi/compressroute-models](https://huggingface.co/Dhanuskarthi/compressroute-models)  
 
 ---

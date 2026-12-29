@@ -1,5 +1,12 @@
 # Changelog
 
+## v1.1.0 (2026-12-29)
+- Centralized Streamlit CSS theme in `app/ui/theme.py` with subtle aurora backdrop, pill tabs, animated chat bubbles, typing indicator, confidence bar, Best match KPI reveal, Plotly bar transitions, and `prefers-reduced-motion` support.
+- Fixed feedback button labels (`Helpful` / `Not helpful`) and wrapped inference errors in friendly demo-mode messages.
+- Added interactive features: `Number size` slider demo (`32-bit vs 8-bit` tab), top-3 alternative quick-reply chips and `Copy answer` button in Chatbot, and `"How to use this demo"` 4-step guided tour.
+- Built static animated landing webpage in `site/` (with `scripts/export_site_data.py` -> `site/data/registry.json`, `scripts/check_numbers.py` verification, and `.github/workflows/pages.yml` GitHub Pages deployment).
+- Extended `tests/test_app_smoke.py` with `cmp_number_size_slider` and `test_site_registry_matches_benchmark`.
+
 ## v1.0.1 (2026-12-29)
 - Fixed demo-mode keyword fallback (`keyword_match_intent`) to return `None` on non-banking queries so the chatbot replies `"I can only help with banking questions."` with `"Demo mode (no model loaded) | No match"` instead of defaulting to `card_not_working`.
 - Added unit and `AppTest` smoke tests for demo-mode out-of-scope handling (`tests/test_quality_and_chatbot.py`, `tests/test_app_smoke.py`).

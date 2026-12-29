@@ -2,7 +2,8 @@
 
 CompressRoute compresses large BERT language models from 32-bit (FP32) down to smaller, faster 8-bit (INT8) ONNX models on the Banking77 customer intent dataset (77 intents, 3,080 test queries), measures their real CPU speed, size, and accuracy, and helps users pick the best model for their limits inside a clean 3-tab Streamlit app.
 
-**Live App:** [compressroute.streamlit.app](https://compressroute.streamlit.app/)
+**Live App:** [compressroute.streamlit.app](https://compressroute.streamlit.app/)  
+**Landing Page (GitHub Pages):** [dhanuskarthi.github.io/Natural-Language-Processing](https://dhanuskarthi.github.io/Natural-Language-Processing/)
 
 ---
 
