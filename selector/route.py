@@ -4,14 +4,13 @@ Analyzes natural language requests, classifies task domain, parses resource
 constraints, computes Pareto optimality, and ranks models with transparent rationales.
 """
 
-from typing import Dict, Any, List, Optional
+from typing import Dict, Any, List
 import json
 import os
-import yaml
 
 from selector.task_classifier import TaskClassifier
 from selector.constraint_parser import parse_constraints
-from selector.scoring import filter_candidates, score_candidates, DEFAULT_PRESETS
+from selector.scoring import filter_candidates, score_candidates
 from selector.pareto import tag_pareto_status
 from selector.explain import (
     find_teacher_baseline,

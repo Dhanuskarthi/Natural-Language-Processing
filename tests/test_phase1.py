@@ -6,11 +6,8 @@ import pytest
 torch = pytest.importorskip("torch")
 pytest.importorskip("transformers")
 from datasets import DatasetDict
-from transformers import AutoModelForSequenceClassification
 
 from compress.data_utils import load_banking77, compute_dataset_statistics, load_config
-from compress.finetune_teacher import evaluate_model, prepare_dataloaders
-from transformers import AutoTokenizer
 
 
 def test_config_loading():

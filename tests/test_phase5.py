@@ -1,12 +1,9 @@
 """Unit and integration tests for Phase 5 (Model Selector and Routing Engine)."""
 
 import os
-import pytest
 from selector.task_classifier import TaskClassifier
 from selector.constraint_parser import parse_constraints, CONSTRAINT_TEST_PHRASES
-from selector.scoring import filter_candidates, score_candidates
-from selector.pareto import is_dominated, filter_pareto_frontier
-from selector.route import select, load_registry
+from selector.route import select
 
 
 def test_task_classifier_accuracy(tmp_path):

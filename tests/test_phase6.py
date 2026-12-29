@@ -2,7 +2,6 @@
 
 import os
 import py_compile
-import pytest
 from app.database import init_db, save_feedback, get_feedback_records
 from tests.evaluate_selector import run_selector_evaluation
 

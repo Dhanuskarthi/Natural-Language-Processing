@@ -5,7 +5,6 @@ into [0, 1], and scores models using weighted user presets.
 """
 
 from typing import List, Dict, Any, Tuple
-import yaml
 import numpy as np
 
 

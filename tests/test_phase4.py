@@ -2,7 +2,6 @@
 
 import os
 import json
-import pytest
 from benchmark.plot_results import compute_pareto_frontier
 
 

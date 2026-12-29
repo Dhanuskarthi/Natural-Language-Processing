@@ -1,13 +1,10 @@
 """Unit and integration tests for Phase 2 (Knowledge Distillation)."""
 
 import os
-import json
 import pytest
 import pandas as pd
 torch = pytest.importorskip("torch")
 pytest.importorskip("transformers")
-import torch.nn as nn
-from transformers import AutoModelForSequenceClassification
 
 from compress.distill import DistillationLoss, create_initialized_student
 

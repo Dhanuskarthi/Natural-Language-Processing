@@ -22,7 +22,7 @@ the expected best model for each scenario is determined by fixed, domain-driven 
      teacher_bert_onnx_int8 at 92.70% as a fast quantized alternative in Top-3).
 """
 
-from typing import List, Dict, Any
+from typing import Dict, Any
 import json
 import os
 import pandas as pd

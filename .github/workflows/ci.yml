@@ -26,7 +26,11 @@ jobs:
           pip install pytest ruff
 
       - name: Run ruff lint check
-        run: ruff check app/ selector/ tests/ streamlit_app.py --select E9,F63,F7,F82
+        run: ruff check app/ selector/ tests/ streamlit_app.py scripts/ --select E9,F63,F7,F82
+
+      - name: Run ruff unused imports check (non-blocking)
+        continue-on-error: true
+        run: ruff check app/ selector/ tests/ streamlit_app.py scripts/ --select F401
 
       - name: Run lightweight tests
         run: python -m pytest tests/test_phase4.py tests/test_phase5.py tests/test_phase6.py tests/test_quality_and_chatbot.py tests/test_app_smoke.py -q
