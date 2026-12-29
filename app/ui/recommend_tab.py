@@ -192,10 +192,28 @@ def render_recommend_tab(registry: List[Dict[str, Any]]) -> Dict[str, Any]:
         unsafe_allow_html=True,
     )
 
-    c1, c2, c3 = st.columns(3)
-    c1.metric("Accuracy", f"{m1['accuracy'] * 100:.1f}%")
-    c2.metric("Time per question", f"{m1['latency_ms']['bs1']['p50']:.1f} ms")
-    c3.metric("Size", f"{m1['size_mb']:.0f} MB")
+    acc_val = f"{m1['accuracy'] * 100:.1f}%"
+    lat_val = f"{m1['latency_ms']['bs1']['p50']:.1f} ms"
+    size_val = f"{m1['size_mb']:.0f} MB"
+    st.markdown(
+        f"""
+        <div class="kpi-grid">
+            <div class="kpi-box">
+                <div class="kpi-label">Accuracy</div>
+                <div class="kpi-value">{acc_val}</div>
+            </div>
+            <div class="kpi-box">
+                <div class="kpi-label">Time per question</div>
+                <div class="kpi-value">{lat_val}</div>
+            </div>
+            <div class="kpi-box">
+                <div class="kpi-label">Size</div>
+                <div class="kpi-value">{size_val}</div>
+            </div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
 
     # Other 2 inside an expander
     if len(top_models) > 1:

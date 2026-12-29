@@ -146,7 +146,20 @@ def render_chatbot_tab(
             )
             st.session_state["last_compare"] = None
         else:
+            typing_placeholder = st.empty()
+            typing_placeholder.markdown(
+                """
+                <div class='typing-indicator' aria-live='polite'>
+                    <span class='typing-dot'></span>
+                    <span class='typing-dot'></span>
+                    <span class='typing-dot'></span>
+                    <span>Thinking...</span>
+                </div>
+                """,
+                unsafe_allow_html=True,
+            )
             res = infer_fn(chosen_model, active_prompt)
+            typing_placeholder.empty()
             top3 = res.get("top3", [])
 
             if res.get("is_live"):
@@ -186,6 +199,7 @@ def render_chatbot_tab(
                     "role": "assistant",
                     "content": reply_text,
                     "caption": caption,
+                    "confidence_pct": round(res["confidence"] * 100.0, 1) if res.get("is_live") else None,
                     "disambig_options": disambig_opts,
                     "show_samples": show_samples,
                     "all_top3": top3,
@@ -229,6 +243,18 @@ def render_chatbot_tab(
     for msg_idx, msg in enumerate(history):
         with st.chat_message(msg["role"]):
             st.write(msg["content"])
+            if msg.get("confidence_pct") is not None:
+                pct = max(0.0, min(100.0, float(msg["confidence_pct"])))
+                st.markdown(
+                    f"""
+                    <div class="conf-bar-wrap" aria-label="Model confidence {pct:.0f}%">
+                        <div class="conf-bar-track">
+                            <div class="conf-bar-fill" style="--target-width: {pct:.1f}%;"></div>
+                        </div>
+                    </div>
+                    """,
+                    unsafe_allow_html=True,
+                )
             if msg.get("caption"):
                 st.caption(msg["caption"])
 

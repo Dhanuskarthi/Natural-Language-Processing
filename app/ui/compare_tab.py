@@ -122,6 +122,7 @@ def render_compare_tab(registry: List[Dict[str, Any]]) -> None:
                 font=dict(color="#F8FAFC"),
                 legend_title_text="Precision",
                 margin=dict(l=20, r=20, t=50, b=20),
+                transition={"duration": 600, "easing": "cubic-in-out"},
             )
             st.plotly_chart(fig, width="stretch")
 
