@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CompressRoute — Smaller, Faster Banking77 Language Models</title>
+  <meta name="description" content="Compare 32-bit (FP32) and 8-bit (INT8) ONNX models on Banking77 intent classification, try the live chatbot, and find the right model for your hardware." />
+  <link rel="stylesheet" href="styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="site-header">
+    <nav class="nav-wrap" aria-label="Primary navigation">
+      <a class="brand" href="#top">CompressRoute</a>
+      <div class="nav-links">
+        <a href="#bit-explainer">32-bit vs 8-bit</a>
+        <a href="#results">Results</a>
+        <a href="#how-it-works">How it works</a>
+        <a href="#try-it">Try it</a>
+        <a href="#team-limits">Limits</a>
+      </div>
+    </nav>
+  </header>
+
+  <main id="main-content">
+    <!-- Hero Section -->
+    <section id="top" class="hero">
+      <canvas id="hero-particles" aria-hidden="true"></canvas>
+      <div class="container hero-inner">
+        <div class="status-pill"><span class="pulse-dot" aria-hidden="true"></span>Banking77 &middot; 77 Intents &middot; ONNX 32-bit &amp; 8-bit</div>
+        <h1>CompressRoute</h1>
+        <p class="hero-lead">Smaller, faster language models on CPU: compare 32-bit and 8-bit ONNX models, test the live banking chatbot, and pick the best model for your limits.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="https://compressroute.streamlit.app/" target="_blank" rel="noopener noreferrer">Open the live demo</a>
+          <a class="btn btn-secondary" href="https://github.com/Dhanuskarthi/Natural-Language-Processing" target="_blank" rel="noopener noreferrer">View code on GitHub</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- What is 32-bit vs 8-bit? -->
+    <section id="bit-explainer" class="section reveal">
+      <div class="container">
+        <h2>What is 32-bit vs 8-bit?</h2>
+        <p class="section-lead">Normal language models store every weight as a 32-bit decimal number (4 bytes). 8-bit quantization rounds those weights to compact whole numbers (1 byte each), making models much smaller and faster on a CPU.</p>
+
+        <div class="explainer-card">
+          <div class="explainer-controls">
+            <label for="bit-slider">Number size: <strong id="bit-label">8-bit (INT8)</strong></label>
+            <input id="bit-slider" type="range" min="8" max="32" step="8" value="8" aria-describedby="bit-help" />
+            <p id="bit-help" class="muted-note">Slide between 32-bit (full decimal) and 8-bit (compact integer) to see how weight storage shrinks.</p>
+          </div>
+
+          <div class="explainer-visual">
+            <div class="sample-number">
+              <span class="label">Example model weight</span>
+              <code id="weight-preview">24</code>
+              <span id="weight-bytes" class="bytes-tag">1 byte per weight</span>
+            </div>
+            <div class="model-box-wrap" aria-label="Visual model size comparison">
+              <div class="model-box-label">Relative storage size: <strong id="box-pct">25%</strong></div>
+              <div class="model-box-track">
+                <div id="model-box-fill" class="model-box-fill" style="width: 25%;"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Results Section -->
+    <section id="results" class="section reveal">
+      <div class="container">
+        <h2>Measured Results (6 ONNX Models)</h2>
+        <p class="section-lead">All numbers below are loaded directly from <code>site/data/registry.json</code> (exported from <code>benchmark/results/registry.json</code>) on the 3,080-sample Banking77 test set.</p>
+
+        <div class="kpi-row" id="summary-kpis">
+          <div class="kpi-card">
+            <span class="kpi-title">Best ONNX Accuracy</span>
+            <span class="kpi-num" data-kpi="best-acc">--</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-title">Smallest ONNX Model</span>
+            <span class="kpi-num" data-kpi="smallest-size">--</span>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-title">Fastest ONNX p50</span>
+            <span class="kpi-num" data-kpi="fastest-p50">--</span>
+          </div>
+        </div>
+
+        <div class="chart-tabs" role="tablist" aria-label="Benchmark chart metric">
+          <button class="chart-tab active" role="tab" aria-selected="true" data-metric="accuracy">Accuracy (%)</button>
+          <button class="chart-tab" role="tab" aria-selected="false" data-metric="size_mb">Size (MB)</button>
+          <button class="chart-tab" role="tab" aria-selected="false" data-metric="p50">Time per question (ms)</button>
+        </div>
+
+        <div class="chart-card">
+          <canvas id="results-chart" aria-label="Bar chart comparing 32-bit and 8-bit ONNX models" role="img"></canvas>
+        </div>
+
+        <div class="table-wrap">
+          <table class="results-table">
+            <thead>
+              <tr>
+                <th>Model</th>
+                <th>Precision</th>
+                <th>Accuracy</th>
+                <th>Size (MB)</th>
+                <th>p50 (ms)</th>
+                <th>p95 (ms)</th>
+              </tr>
+            </thead>
+            <tbody id="results-tbody">
+              <tr><td colspan="6">Loading benchmark data...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- How it works -->
+    <section id="how-it-works" class="section reveal">
+      <div class="container">
+        <h2>How it works</h2>
+        <p class="section-lead">CompressRoute connects training, compression, CPU benchmarking, model selection, and live chat in seven steps.</p>
+        <ol class="flow-grid">
+          <li class="flow-step reveal"><span class="step-num">1</span><h3>Data</h3><p>Banking77 dataset: 77 customer banking intents (9,003 train, 1,000 val, 3,080 test).</p></li>
+          <li class="flow-step reveal"><span class="step-num">2</span><h3>Fine-tune</h3><p>Train BERT-base Teacher (93.15%) and DistilBERT Baseline for 6 epochs.</p></li>
+          <li class="flow-step reveal"><span class="step-num">3</span><h3>Shrink</h3><p>Distill a compact 4-layer Student from BERT layers [0, 3, 6, 9].</p></li>
+          <li class="flow-step reveal"><span class="step-num">4</span><h3>Convert</h3><p>Export models to ONNX 32-bit and apply dynamic 8-bit quantization.</p></li>
+          <li class="flow-step reveal"><span class="step-num">5</span><h3>Measure</h3><p>Benchmark CPU latency (p50, p95), throughput, and disk size into <code>registry.json</code>.</p></li>
+          <li class="flow-step reveal"><span class="step-num">6</span><h3>Choose</h3><p>Score and Pareto-rank models for your plain-English hardware and speed limits.</p></li>
+          <li class="flow-step reveal"><span class="step-num">7</span><h3>Chat</h3><p>Run the quantized ONNX models live in the Banking77 Streamlit chatbot.</p></li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- Try it Section -->
+    <section id="try-it" class="section reveal">
+      <div class="container">
+        <h2>Try the live app</h2>
+        <div class="try-card">
+          <div class="try-copy">
+            <h3>Banking77 Chatbot &amp; Model Chooser</h3>
+            <p>Ask banking questions, toggle 32-bit vs 8-bit side by side, or enter your speed and size limits to get a model recommendation.</p>
+            <p class="wake-note">The live demo may take a minute to wake up.</p>
+            <a class="btn btn-primary" href="https://compressroute.streamlit.app/" target="_blank" rel="noopener noreferrer">Open the live demo</a>
+          </div>
+          <div class="try-preview" aria-hidden="true">
+            <div class="preview-bar"><span></span><span></span><span></span></div>
+            <div class="preview-body">
+              <div class="preview-bubble user">I lost my card and need to freeze it</div>
+              <div class="preview-bubble bot">Freeze your card right away in the Cards tab of your banking app and request a replacement.</div>
+              <div class="preview-meta">Lost Or Stolen Card &middot; 8-bit ONNX</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Team & Limitations -->
+    <section id="team-limits" class="section reveal">
+      <div class="container two-col">
+        <div class="info-card">
+          <h2>Team</h2>
+          <p>Built by a team of two for our NLP final review:</p>
+          <ul>
+            <li><strong>Dhanuskarthi</strong> — Training pipeline, ONNX export &amp; quantization, Hugging Face hosting, Streamlit app.</li>
+            <li><strong>Kishore</strong> — Model selector, constraint parser, benchmarking &amp; evaluation.</li>
+          </ul>
+        </div>
+        <div class="info-card">
+          <h2>Known Limitations</h2>
+          <ul>
+            <li>All CPU latencies were measured on one laptop (<code>AMD Ryzen 3 7320U</code>, 4 threads).</li>
+            <li>Single-run latency includes normal CPU jitter.</li>
+            <li>The 4-layer Student trained for 4 epochs while Teacher and DistilBERT trained for 6 epochs.</li>
+            <li>Distillation gave no clear accuracy gain (90.10% vs 90.23% without distillation).</li>
+            <li>DistilBERT 8-bit (91.33%) beats Student 8-bit (89.90%) at nearly the same speed.</li>
+            <li>The chatbot can still be confidently wrong on ambiguous or out-of-domain queries.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>CompressRoute &middot; Dhanuskarthi &amp; Kishore &middot; Banking77 demo, not a real bank assistant</p>
+    </div>
+  </footer>
+</body>
+</html>

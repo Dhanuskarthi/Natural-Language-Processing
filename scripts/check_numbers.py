@@ -44,6 +44,19 @@ def main() -> int:
         else:
             print(f"PASS: {doc_path} matches all {len(unique_tokens)} registry metrics.")
 
+    site_reg_path = "site/data/registry.json"
+    if not os.path.exists(site_reg_path):
+        print(f"FAIL: Missing file {site_reg_path}")
+        failed = True
+    else:
+        with open(site_reg_path, "r", encoding="utf-8") as f:
+            site_registry = json.load(f)
+        if site_registry != registry:
+            print(f"FAIL: {site_reg_path} does not match benchmark/results/registry.json")
+            failed = True
+        else:
+            print(f"PASS: {site_reg_path} matches benchmark/results/registry.json exactly.")
+
     return 1 if failed else 0
 
 
