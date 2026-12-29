@@ -6,6 +6,7 @@ import pandas as pd
 torch = pytest.importorskip("torch")
 pytest.importorskip("transformers")
 
+from transformers import AutoModelForSequenceClassification
 from compress.distill import DistillationLoss, create_initialized_student
 
 
