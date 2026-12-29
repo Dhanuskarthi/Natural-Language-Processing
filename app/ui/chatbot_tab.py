@@ -299,25 +299,25 @@ def render_chatbot_tab(
                     for opt in msg["all_top3"]:
                         st.write(f"- {opt['readable_name']}: {opt['confidence'] * 100:.1f}%")
 
-            # Thumbs up/down only on the latest bot reply
+            # Helpful / Not helpful only on the latest bot reply
             if msg_idx == last_bot_idx and msg.get("query"):
-                fb1, fb2, _ = st.columns([1, 1, 6])
-                if fb1.button("Thumbs up", key=f"up_{msg_idx}"):
+                fb1, fb2, _ = st.columns([1.4, 1.6, 5])
+                if fb1.button("Helpful", key=f"up_{msg_idx}", width="stretch"):
                     save_feedback(
                         msg["query"],
                         msg.get("model_name") or selected_display,
                         1,
-                        "Chatbot thumbs up",
+                        "Chatbot helpful",
                     )
-                    st.toast("Saved thumbs up")
-                if fb2.button("Thumbs down", key=f"down_{msg_idx}"):
+                    st.toast("Saved helpful feedback")
+                if fb2.button("Not helpful", key=f"down_{msg_idx}", width="stretch"):
                     save_feedback(
                         msg["query"],
                         msg.get("model_name") or selected_display,
                         -1,
-                        "Chatbot thumbs down",
+                        "Chatbot not helpful",
                     )
-                    st.toast("Saved thumbs down")
+                    st.toast("Saved not helpful feedback")
 
     # Side-by-side 32-bit vs 8-bit comparison panel
     cmp_data = st.session_state.get("last_compare")

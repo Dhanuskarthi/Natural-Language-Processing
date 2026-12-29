@@ -375,8 +375,12 @@ def run_live_inference(
         sess = load_onnx_session(onnx_file)
         tok = load_cached_tokenizer(tok_file)
         return predict_with_session(sess, tok, text, top_k=3)
-    except Exception as exc:
-        return demo_fallback_prediction(model_entry, text, reason=f"Inference error: {exc}")
+    except Exception:
+        return demo_fallback_prediction(
+            model_entry,
+            text,
+            reason="Model could not be loaded on this machine; switched to demo mode.",
+        )
 
 
 def main() -> None:
