@@ -210,6 +210,17 @@ def render_chatbot_tab(
                 st.session_state["last_compare"] = None
 
     history = st.session_state["chat_history"]
+    if not history:
+        st.markdown(
+            """
+            <div class='chat-welcome'>
+                <div class='chat-welcome-title'>Ready to help with banking questions</div>
+                <p class='chat-welcome-sub'>Click one of the sample questions above or type your own below. Turn on <strong>Compare 32-bit vs 8-bit</strong> to see speed and confidence side by side.</p>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+
     last_bot_idx = max(
         (i for i, m in enumerate(history) if m["role"] == "assistant" and not m.get("is_small_talk")),
         default=-1,
