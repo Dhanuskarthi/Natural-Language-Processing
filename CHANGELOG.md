@@ -1,5 +1,12 @@
 # Changelog
 
+## v1.2.0 (2026-12-30)
+- Added floating orbs and dynamic registry-computed count-up hero stats in `app/streamlit_app.py` (`_compute_hero_stats`, `_render_hero_stats_countup`) and `app/ui/theme.py`.
+- Staggered card and KPI tile entrance animations (`--stagger-idx`) with hover lift and teal glow on cards, buttons, and badges.
+- Animated `"Did you mean"` suggestion buttons and added a subtle Send-button pulse on chat input focus, wrapped in `@media (prefers-reduced-motion: no-preference)`.
+- Updated Plotly bar chart transition to `600 ms` `cubic-out` and added the `"Before (32-bit) to After (8-bit) morph (%)"` slider in `app/ui/compare_tab.py`.
+- Added Screenshots placeholder section to `README.md` and tagged `v1.2.0-motion`.
+
 ## v1.1.0 (2026-12-29)
 - Centralized Streamlit CSS theme in `app/ui/theme.py` with subtle aurora backdrop, pill tabs, animated chat bubbles, typing indicator, confidence bar, Best match KPI reveal, Plotly bar transitions, and `prefers-reduced-motion` support.
 - Fixed feedback button labels (`Helpful` / `Not helpful`) and wrapped inference errors in friendly demo-mode messages.

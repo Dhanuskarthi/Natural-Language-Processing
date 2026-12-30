@@ -89,6 +89,11 @@ See [`RUN_ON_COLAB.md`](RUN_ON_COLAB.md) and [`notebooks/colab_training.ipynb`](
 
 ---
 
+## Screenshots
+_Placeholder: capture live screenshots of the 3 tabs (`Chatbot`, `Find a model`, `32-bit vs 8-bit`) and phone view from `https://compressroute.streamlit.app/` into `docs/screenshots/`._
+
+---
+
 ## Review Docs & Reports
 - [Final Review Document](docs/FINAL_REVIEW.md)
 - [5-Minute Demo Script](docs/DEMO_SCRIPT.md)
