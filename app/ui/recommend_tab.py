@@ -218,11 +218,11 @@ def render_recommend_tab(registry: List[Dict[str, Any]]) -> Dict[str, Any]:
     # Other 2 inside an expander
     if len(top_models) > 1:
         with st.expander("Other good options", expanded=False):
-            for m in top_models[1:]:
+            for idx, m in enumerate(top_models[1:], start=1):
                 prec = "8-bit (INT8)" if m["precision"] == "INT8" else "32-bit (FP32)"
                 st.markdown(
                     f"""
-                    <div class="card-secondary">
+                    <div class="card-secondary" style="--stagger-idx: {idx};">
                         <div class="badge-row">
                             <span class="badge-muted">#{m['rank']}</span>
                             <span class="badge-muted">{prec}</span>

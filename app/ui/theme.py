@@ -311,7 +311,6 @@ THEME_CSS = """
 
     /* Glass Recommendation Cards & Count-Up KPI Grid */
     .card-featured {
-        animation: chatSlideIn 0.34s cubic-bezier(0.16, 1, 0.3, 1);
         background: linear-gradient(145deg, rgba(30, 41, 59, 0.85), rgba(15, 23, 42, 0.9));
         border: 1.5px solid #2DD4BF;
         border-radius: 14px;
@@ -322,22 +321,22 @@ THEME_CSS = """
         transition: transform 0.22s ease, box-shadow 0.22s ease;
     }
     .card-featured:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 16px 36px -12px rgba(45, 212, 191, 0.34);
+        transform: translateY(-3px);
+        box-shadow: 0 16px 38px -10px rgba(45, 212, 191, 0.38);
     }
     .card-secondary {
-        animation: chatSlideIn 0.38s cubic-bezier(0.16, 1, 0.3, 1);
         background: rgba(30, 41, 59, 0.7);
         border: 1px solid rgba(51, 65, 85, 0.85);
         border-radius: 12px;
         padding: 15px 18px;
         margin-bottom: 12px;
         backdrop-filter: blur(10px);
-        transition: transform 0.2s ease, border-color 0.2s ease;
+        transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
     }
     .card-secondary:hover {
-        transform: translateY(-1px);
-        border-color: rgba(45, 212, 191, 0.45);
+        transform: translateY(-2px);
+        border-color: rgba(45, 212, 191, 0.55);
+        box-shadow: 0 10px 24px -10px rgba(45, 212, 191, 0.28);
     }
     .kpi-grid {
         display: grid;
@@ -350,12 +349,27 @@ THEME_CSS = """
         border: 1px solid rgba(51, 65, 85, 0.85);
         border-radius: 12px;
         padding: 12px 14px;
-        animation: metricReveal 0.36s cubic-bezier(0.16, 1, 0.3, 1);
-        transition: border-color 0.2s ease, transform 0.2s ease;
+        transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
     }
     .kpi-box:hover {
-        border-color: rgba(45, 212, 191, 0.45);
-        transform: translateY(-1px);
+        border-color: rgba(45, 212, 191, 0.55);
+        transform: translateY(-2px);
+        box-shadow: 0 8px 22px -8px rgba(45, 212, 191, 0.28);
+    }
+    @media (prefers-reduced-motion: no-preference) {
+        .card-featured {
+            animation: chatSlideIn 0.34s cubic-bezier(0.16, 1, 0.3, 1) both;
+        }
+        .card-secondary {
+            animation: chatSlideIn 0.38s cubic-bezier(0.16, 1, 0.3, 1) both;
+            animation-delay: calc(var(--stagger-idx, 0) * 70ms);
+        }
+        .kpi-box {
+            animation: metricReveal 0.36s cubic-bezier(0.16, 1, 0.3, 1) both;
+        }
+        .kpi-box:nth-child(1) { animation-delay: 0ms; }
+        .kpi-box:nth-child(2) { animation-delay: 70ms; }
+        .kpi-box:nth-child(3) { animation-delay: 140ms; }
     }
     .kpi-label {
         font-size: 0.8rem;
@@ -410,6 +424,7 @@ THEME_CSS = """
         padding: 3px 10px;
         border-radius: 999px;
         font-size: 0.78rem;
+        transition: transform 0.18s ease, box-shadow 0.18s ease;
     }
     .badge-muted {
         background-color: rgba(51, 65, 85, 0.75);
@@ -418,6 +433,11 @@ THEME_CSS = """
         padding: 3px 10px;
         border-radius: 999px;
         font-size: 0.78rem;
+        transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+    .badge-teal:hover, .badge-muted:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px rgba(45, 212, 191, 0.25);
     }
     .card-title-lg { color: #F8FAFC; margin: 4px 0 8px 0; font-size: 1.35rem; }
     .card-title { color: #F8FAFC; font-weight: 700; font-size: 1.05rem; margin-bottom: 6px; }
