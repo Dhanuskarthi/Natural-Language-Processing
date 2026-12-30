@@ -205,7 +205,7 @@ def _render_hero_stats_countup(stats: Dict[str, Any]) -> None:
     </body>
     </html>
     """
-    components.html(html_code, height=96)
+    components.html(html_code, height=138)
 
 
 def main() -> None:

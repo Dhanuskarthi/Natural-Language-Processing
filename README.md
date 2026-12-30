@@ -90,7 +90,21 @@ See [`RUN_ON_COLAB.md`](RUN_ON_COLAB.md) and [`notebooks/colab_training.ipynb`](
 ---
 
 ## Screenshots
-_Placeholder: capture live screenshots of the 3 tabs (`Chatbot`, `Find a model`, `32-bit vs 8-bit`) and phone view from `https://compressroute.streamlit.app/` into `docs/screenshots/`._
+
+### 1. Banking Support Chatbot (Live ONNX 8-bit Inference)
+![Banking Support Chatbot](docs/screenshots/01_chatbot.png)
+
+### 2. Find a Model (Constraint-Based Recommendation)
+![Find a Model Tab](docs/screenshots/02_find_model.png)
+
+### 3. 32-bit vs 8-bit Comparison
+![32-bit vs 8-bit Tab](docs/screenshots/03_compare_32_vs_8_bit.png)
+
+### 4. Mobile View (390 px Width)
+![Mobile Chatbot View](docs/screenshots/04_phone_chatbot.png)
+
+### 5. Static Animated Landing Page (GitHub Pages)
+![Landing Page](docs/screenshots/05_landing_page.png)
 
 ---
 
