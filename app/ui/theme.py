@@ -297,6 +297,19 @@ THEME_CSS = """
         transform: translateY(0);
     }
 
+    @keyframes sendPulse {
+        0%, 100% { box-shadow: 0 0 0 0 rgba(45, 212, 191, 0.45); }
+        50% { box-shadow: 0 0 0 6px rgba(45, 212, 191, 0); }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+        [data-testid="stChatMessage"] .stButton > button {
+            animation: chatSlideIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
+        }
+        [data-testid="stChatInput"]:focus-within [data-testid="stChatInputSubmitButton"] {
+            animation: sendPulse 1.6s ease-in-out infinite;
+        }
+    }
+
     /* Chat Input Glow */
     [data-testid="stChatInput"] > div {
         border-radius: 14px !important;
@@ -307,6 +320,13 @@ THEME_CSS = """
     [data-testid="stChatInput"] > div:focus-within {
         border-color: #2DD4BF !important;
         box-shadow: 0 0 0 3px rgba(45, 212, 191, 0.18) !important;
+    }
+    [data-testid="stChatInputSubmitButton"] {
+        border-radius: 10px !important;
+        transition: transform 0.18s ease, background-color 0.18s ease !important;
+    }
+    [data-testid="stChatInputSubmitButton"]:hover {
+        transform: scale(1.05);
     }
 
     /* Glass Recommendation Cards & Count-Up KPI Grid */
