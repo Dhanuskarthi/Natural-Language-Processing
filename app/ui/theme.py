@@ -68,8 +68,50 @@ THEME_CSS = """
 
     /* Hero Header */
     .hero-wrap {
-        animation: fadeSlideDown 0.38s cubic-bezier(0.16, 1, 0.3, 1);
-        padding: 0.5rem 0 1rem 0;
+        position: relative;
+        overflow: hidden;
+        padding: 0.75rem 0 1rem 0;
+    }
+    .hero-orb {
+        position: absolute;
+        border-radius: 50%;
+        filter: blur(42px);
+        pointer-events: none;
+        z-index: 0;
+        opacity: 0.45;
+    }
+    .hero-orb-1 {
+        width: 220px;
+        height: 220px;
+        background: rgba(45, 212, 191, 0.25);
+        top: -60px;
+        left: -40px;
+    }
+    .hero-orb-2 {
+        width: 190px;
+        height: 190px;
+        background: rgba(56, 189, 248, 0.2);
+        top: -30px;
+        right: 10%;
+    }
+    .hero-content {
+        position: relative;
+        z-index: 1;
+    }
+    @keyframes orbFloatA {
+        0%, 100% { transform: translate(0px, 0px) scale(1); }
+        50% { transform: translate(22px, 14px) scale(1.06); }
+    }
+    @keyframes orbFloatB {
+        0%, 100% { transform: translate(0px, 0px) scale(1); }
+        50% { transform: translate(-18px, 12px) scale(1.05); }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+        .hero-wrap {
+            animation: fadeSlideDown 0.38s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .hero-orb-1 { animation: orbFloatA 9s ease-in-out infinite; }
+        .hero-orb-2 { animation: orbFloatB 11s ease-in-out infinite; }
     }
     .hero-pill {
         display: inline-flex;
