@@ -132,6 +132,33 @@ def render_compare_tab(registry: List[Dict[str, Any]]) -> None:
                 unsafe_allow_html=True,
             )
 
+            morph_pct = st.slider(
+                "Before (32-bit) to After (8-bit) morph (%)",
+                min_value=0,
+                max_value=100,
+                value=100,
+                step=10,
+                key="cmp_morph_slider",
+            )
+            t = morph_pct / 100.0
+            morph_size = fam_fp32["size_mb"] + (fam_int8["size_mb"] - fam_fp32["size_mb"]) * t
+            morph_lat = fam_fp32["latency_ms"]["bs1"]["p50"] + (
+                fam_int8["latency_ms"]["bs1"]["p50"] - fam_fp32["latency_ms"]["bs1"]["p50"]
+            ) * t
+            morph_size_w = (morph_size / max_size) * 100.0
+            morph_lat_w = (morph_lat / max_lat) * 100.0
+            st.markdown(
+                f"""
+                <div class="card-secondary">
+                    <div class="cmp-bar-label"><span>Morph size ({morph_pct}% toward 8-bit)</span><span>{morph_size:.1f} MB</span></div>
+                    <div class="cmp-bar-track"><div class="cmp-bar-int8" style="--target-width: {morph_size_w:.1f}%; transition: width 0.25s ease-out;"></div></div>
+                    <div class="cmp-bar-label"><span>Morph speed ({morph_pct}% toward 8-bit)</span><span>{morph_lat:.1f} ms</span></div>
+                    <div class="cmp-bar-track"><div class="cmp-bar-int8" style="--target-width: {morph_lat_w:.1f}%; transition: width 0.25s ease-out;"></div></div>
+                </div>
+                """,
+                unsafe_allow_html=True,
+            )
+
         with st.expander("Grouped bar chart", expanded=True):
             df_onnx = pd.DataFrame(onnx_chart_rows)
             metric_label = st.radio(
@@ -167,7 +194,7 @@ def render_compare_tab(registry: List[Dict[str, Any]]) -> None:
                 font=dict(color="#F8FAFC"),
                 legend_title_text="Precision",
                 margin=dict(l=20, r=20, t=50, b=20),
-                transition={"duration": 600, "easing": "cubic-in-out"},
+                transition={"duration": 600, "easing": "cubic-out"},
             )
             st.plotly_chart(fig, width="stretch")
 
